@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
-from typing import Callable
+from typing import Any, Callable, Sequence
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from agentic_qa.domain.enums import (
     ExecutionStage,
     FindingStatus,
+    IntegrationEventStatus,
     JobStatus,
     MemoryScope,
     MemoryType,
@@ -36,6 +37,7 @@ from agentic_qa.infra.trace import ensure_trace, traced_operation
 from agentic_qa.services.analysis_service import AnalysisService
 from agentic_qa.services.approval_service import ApprovalService
 from agentic_qa.services.common import ServiceContext, canonical_hash
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.core_loop_service import CoreLoopService
 from agentic_qa.services.execution_service import ExecutionService
 from agentic_qa.services.memory_service import MemoryService
@@ -197,7 +199,7 @@ class OrchestratorService:
         requirement = resolved_requirements[0]
         selection = self._build_requirement_library_selection(resolved_requirements, payload)
         requirement_scope = RequirementScopeService(self.db).persist(
-            dict(selection["selectionSnapshot"]["requirementScope"]), context
+            require_json_object(require_json_object(selection["selectionSnapshot"])["requirementScope"]), context
         )
         requirement_snapshot = self.core_loop_service.serialize_requirement_version(requirement)
         requirement_snapshots = [self.core_loop_service.serialize_requirement_version(item) for item in resolved_requirements]
@@ -438,12 +440,12 @@ class OrchestratorService:
                     "correctionId": correction["correctionId"],
                 },
                 source_ref={"type": "regression_plan", "id": str(run.linked_execution_id)},
-                payload={"caseCount": len(regression["recommendedRegressionSuite"])},
-                evidence_refs=regression["evidenceRefs"],
-                replay_refs=regression["replayRefs"],
+                payload={"caseCount": len(require_json_array(regression["recommendedRegressionSuite"]))},
+                evidence_refs=require_json_array(regression["evidenceRefs"]),
+                replay_refs=require_json_array(regression["replayRefs"]),
                 event_id=f"RegressionPlanned:{correction['correctionId']}",
             )
-            failed_cases = [case for case in regression["affectedCases"] if case.get("reason") == "failed task"]
+            failed_cases = [case for case in require_json_array(regression["affectedCases"]) if case.get("reason") == "failed task"]
             if failed_cases:
                 retry = self.execution_service.execute_approved_retry(
                     run.linked_execution_id,
@@ -580,7 +582,7 @@ class OrchestratorService:
         }
         run.ended_at = cancelled_at
         if integration_event is not None:
-            integration_event.status = "processed"
+            integration_event.status = IntegrationEventStatus.PROCESSED
         self._record_checkpoint(
             run_id=run.id,
             step_name="CANCEL",
@@ -622,12 +624,12 @@ class OrchestratorService:
             "documents": list(selected_context.get("documents") or []),
             "requirements": selected_requirements,
             "acceptanceCriteria": selected_acceptance,
-            "requirementScope": dict(selected_context.get("requirementScope") or base_context.get("requirementScope") or {}),
+            "requirementScope": require_json_object(selected_context.get("requirementScope") or base_context.get("requirementScope") or {}),
             "metadata": {
-                **dict(base_context.get("metadata") or {}),
+                **require_json_object(base_context.get("metadata") or {}),
                 **selected_metadata,
             },
-            "clarificationRefs": list(base_context.get("clarificationRefs") or []),
+            "clarificationRefs": require_json_array(base_context.get("clarificationRefs") or []),
         }
 
     def _build_requirement_library_selection(
@@ -677,7 +679,7 @@ class OrchestratorService:
             [
                 criteria
                 for item in selected_items
-                for criteria in list(item.get("acceptanceCriteria") or [])
+                for criteria in require_json_array(item.get("acceptanceCriteria") or [])
             ]
         )
         if not selected_requirements:
@@ -790,14 +792,14 @@ class OrchestratorService:
         return result
 
     def _requirement_library_items(self, requirement: RequirementVersion) -> list[dict[str, object]]:
-        requirements = list(requirement.requirements or [])
+        requirements: list[object] = list(requirement.requirements or [])
         acceptance = list(requirement.acceptance_criteria or [])
         items: list[dict[str, object]] = []
         for index, raw_item in enumerate(requirements, start=1):
             if isinstance(raw_item, dict):
                 item_id = str(raw_item.get("id") or raw_item.get("requirementItemId") or f"requirement-{index}")
                 text = str(raw_item.get("text") or raw_item.get("title") or item_id)
-                metadata = dict(raw_item)
+                metadata: dict[str, Any] = dict(raw_item)
             else:
                 item_id = f"requirement-{index}"
                 text = str(raw_item)
@@ -821,7 +823,7 @@ class OrchestratorService:
 
     def _acceptance_criteria_for_requirement_item(
         self,
-        acceptance: list[object],
+        acceptance: Sequence[object],
         *,
         index: int,
         requirement_count: int,
@@ -848,7 +850,7 @@ class OrchestratorService:
             lines.append("")
             lines.append(f"Requirement item: {item['itemId']}")
             lines.append(f"Requirement: {item['requirement']}")
-            for criteria in list(item.get("acceptanceCriteria") or []):
+            for criteria in require_json_array(item.get("acceptanceCriteria") or []):
                 lines.append(f"Acceptance: {criteria}")
         return "\n".join(lines)
 
@@ -900,13 +902,17 @@ class OrchestratorService:
             else:
                 plan_result = {"planId": str(run.linked_plan_id), "jobId": None, "jobStatus": "reused"}
 
+            if run.linked_requirement_version_id is None or run.linked_plan_id is None:
+                raise ValueError("requirement pipeline is missing requirement version or plan")
+            requirement_version_id = run.linked_requirement_version_id
+            plan_id = run.linked_plan_id
             run.current_step = "ASSET_REVIEW"
             self.db.commit()
-            assets = self.core_loop_service.create_test_assets(run.linked_requirement_version_id, run.linked_plan_id)
-            coverage = self.plan_service.analyze_coverage(run.linked_plan_id, context)
+            assets = self.core_loop_service.create_test_assets(requirement_version_id, plan_id)
+            coverage = self.plan_service.analyze_coverage(plan_id, context)
             review = self.core_loop_service.review_test_assets(
-                run.linked_requirement_version_id,
-                run.linked_plan_id,
+                requirement_version_id,
+                plan_id,
                 coverage,
                 context,
             )
@@ -935,8 +941,8 @@ class OrchestratorService:
                 return self._requirement_pipeline_response(run)
 
             execution_plan = self.core_loop_service.create_execution_plan(
-                run.linked_requirement_version_id,
-                run.linked_plan_id,
+                requirement_version_id,
+                plan_id,
                 UUID(str(review["reviewId"])),
             )
             if execution_plan["status"] != "approved":
@@ -960,9 +966,9 @@ class OrchestratorService:
 
             run.current_step = "EXECUTE"
             self.db.commit()
-            plan = self.db.get(TestPlan, run.linked_plan_id)
+            plan = self.db.get(TestPlan, plan_id)
             execution_result, current_envelope = self._run_execution_stage(
-                run.linked_plan_id,
+                plan_id,
                 context,
                 environment=plan.environment if plan else "local",
                 execution_plan_id=UUID(str(execution_plan["executionPlanId"])),
@@ -972,18 +978,18 @@ class OrchestratorService:
             run.envelope_snapshot = current_envelope
             integration_event = self._find_integration_event_for_run(run.id)
             if integration_event is not None:
-                integration_event.linked_plan_id = run.linked_plan_id
+                integration_event.linked_plan_id = plan_id
                 integration_event.linked_execution_id = run.linked_execution_id
             self.core_loop_service.emit_event(
                 "ExecutionCompleted",
                 context,
                 correlation_refs={
-                    "requirementVersionId": str(run.linked_requirement_version_id),
+                    "requirementVersionId": str(requirement_version_id),
                     "executionId": str(run.linked_execution_id),
                 },
                 source_ref={"type": "execution", "id": str(run.linked_execution_id)},
                 payload={"status": execution_result["status"]},
-                evidence_refs=current_envelope.get("artifactRefs", []),
+                evidence_refs=require_json_array(current_envelope.get("artifactRefs", [])),
                 replay_refs=[{"type": "execution", "id": str(run.linked_execution_id)}],
                 event_id=f"ExecutionCompleted:{run.linked_execution_id}",
             )
@@ -992,8 +998,8 @@ class OrchestratorService:
                 context,
                 correlation_refs={"executionId": str(run.linked_execution_id)},
                 source_ref={"type": "execution", "id": str(run.linked_execution_id)},
-                payload={"artifactCount": len(current_envelope.get("artifactRefs", []))},
-                evidence_refs=current_envelope.get("artifactRefs", []),
+                payload={"artifactCount": len(require_json_array(current_envelope.get("artifactRefs", [])))},
+                evidence_refs=require_json_array(current_envelope.get("artifactRefs", [])),
                 replay_refs=[{"type": "execution", "id": str(run.linked_execution_id)}],
                 event_id=f"EvidenceCollected:{run.linked_execution_id}",
             )
@@ -1013,12 +1019,12 @@ class OrchestratorService:
             self.db.commit()
             triage_result, current_envelope = self._run_triage_stage(run.linked_execution_id, context, current_envelope)
             attributions = self.analysis_service.get_failure_attribution(run.linked_execution_id)
-            for attribution in attributions["attributions"]:
+            for attribution in require_json_array(attributions["attributions"]):
                 self.core_loop_service.emit_event(
                     "FailureAttributed",
                     context,
                     correlation_refs={
-                        "requirementVersionId": str(run.linked_requirement_version_id),
+                        "requirementVersionId": str(requirement_version_id),
                         "executionId": str(run.linked_execution_id),
                         "taskId": attribution["taskId"],
                     },
@@ -1057,8 +1063,8 @@ class OrchestratorService:
                     context,
                     correlation_refs={"executionId": str(run.linked_execution_id)},
                     source_ref={"type": "execution", "id": str(run.linked_execution_id)},
-                    payload={"findingCount": len(current_envelope["findingRefs"])},
-                    evidence_refs=current_envelope["findingRefs"],
+                    payload={"findingCount": len(require_json_array(current_envelope["findingRefs"]))},
+                    evidence_refs=require_json_array(current_envelope["findingRefs"]),
                     replay_refs=[{"type": "execution", "id": str(run.linked_execution_id)}],
                     event_id=f"FindingNormalized:{run.linked_execution_id}",
                 )
@@ -1083,12 +1089,12 @@ class OrchestratorService:
                 "GateDecided",
                 context,
                 correlation_refs={
-                    "requirementVersionId": str(run.linked_requirement_version_id),
+                    "requirementVersionId": str(requirement_version_id),
                     "executionId": str(run.linked_execution_id),
                 },
                 source_ref={"type": "gate_decision", "id": str(gate.id) if gate else str(run.linked_execution_id)},
                 payload={"overall": gate_result["overall"]},
-                evidence_refs=current_envelope.get("findingRefs", []),
+                evidence_refs=require_json_array(current_envelope.get("findingRefs", [])),
                 replay_refs=[{"type": "execution", "id": str(run.linked_execution_id)}],
                 event_id=f"GateDecided:{run.linked_execution_id}",
             )
@@ -1109,19 +1115,19 @@ class OrchestratorService:
                 "RegressionPlanned",
                 context,
                 correlation_refs={
-                    "requirementVersionId": str(run.linked_requirement_version_id),
+                    "requirementVersionId": str(requirement_version_id),
                     "executionId": str(run.linked_execution_id),
                 },
                 source_ref={"type": "regression_plan", "id": str(run.linked_execution_id)},
-                payload={"caseCount": len(regression["recommendedRegressionSuite"])},
-                evidence_refs=regression["evidenceRefs"],
-                replay_refs=regression["replayRefs"],
+                payload={"caseCount": len(require_json_array(regression["recommendedRegressionSuite"]))},
+                evidence_refs=require_json_array(regression["evidenceRefs"]),
+                replay_refs=require_json_array(regression["replayRefs"]),
                 event_id=f"RegressionPlanned:{run.linked_execution_id}",
             )
 
             run.current_step = "KNOWLEDGE"
             self.db.commit()
-            gate_evidence = current_envelope.get("findingRefs", []) or [
+            gate_evidence = require_json_array(current_envelope.get("findingRefs", [])) or [
                 {"type": "gate_decision", "id": str(gate.id) if gate else str(run.linked_execution_id)}
             ]
             knowledge = self.memory_service.promote_test_knowledge_entry(
@@ -1148,7 +1154,7 @@ class OrchestratorService:
                         "conflict_resolution": "review",
                         "replay_validation": "required",
                     },
-                    "metadata": {"namespace": f"requirement/{run.linked_requirement_version_id}"},
+                    "metadata": {"namespace": f"requirement/{requirement_version_id}"},
                 },
                 context,
             )
@@ -1156,7 +1162,7 @@ class OrchestratorService:
                 "KnowledgePromoted",
                 context,
                 correlation_refs={
-                    "requirementVersionId": str(run.linked_requirement_version_id),
+                    "requirementVersionId": str(requirement_version_id),
                     "executionId": str(run.linked_execution_id),
                 },
                 source_ref={"type": "memory", "id": knowledge["id"]},
@@ -1167,8 +1173,8 @@ class OrchestratorService:
             )
 
             TraceabilityService(self.db).ensure_requirement_execution_chain(
-                requirement_version_id=run.linked_requirement_version_id,
-                test_plan_id=run.linked_plan_id,
+                requirement_version_id=requirement_version_id,
+                test_plan_id=plan_id,
                 execution_id=run.linked_execution_id,
                 requirement_scope=plan.requirement_scope if plan else None,
             )
@@ -1177,7 +1183,7 @@ class OrchestratorService:
                 request_id=context.request_id,
             )
             TraceabilityService(self.db).ensure_gate_replay_export_relation(
-                requirement_version_id=run.linked_requirement_version_id,
+                requirement_version_id=requirement_version_id,
                 execution_id=run.linked_execution_id,
                 replay_export_id=str(replay_export["exportHash"]),
                 replay_export_hash=str(replay_export["exportHash"]),
@@ -1187,7 +1193,7 @@ class OrchestratorService:
                 "ReplayExported",
                 context,
                 correlation_refs={
-                    "requirementVersionId": str(run.linked_requirement_version_id),
+                    "requirementVersionId": str(requirement_version_id),
                     "executionId": str(run.linked_execution_id),
                 },
                 source_ref={"type": "replay_export", "id": replay_export["exportHash"]},
@@ -1200,7 +1206,7 @@ class OrchestratorService:
             run = self._require_run(run.id)
             integration_event = self._find_integration_event_for_run(run.id)
             if integration_event is not None:
-                integration_event.status = "processed"
+                integration_event.status = IntegrationEventStatus.PROCESSED
             run.status = JobStatus.COMPLETED
             run.current_step = "COMPLETED"
             run.envelope_snapshot = current_envelope
@@ -1325,10 +1331,10 @@ class OrchestratorService:
                 plan_result = self._run_plan_stage(payload, context)
             run = self._require_run(run.id)
             integration_event = self._require_integration_event(integration_event.id)
-            run.linked_plan_id = UUID(plan_result["planId"])
+            run.linked_plan_id = UUID(str(plan_result["planId"]))
             run.current_step = "PREPARE"
             integration_event.linked_pipeline_id = run.id
-            integration_event.linked_plan_id = UUID(plan_result["planId"])
+            integration_event.linked_plan_id = UUID(str(plan_result["planId"]))
             self._record_checkpoint(
                 run_id=run.id,
                 step_name="PLAN",
@@ -1351,22 +1357,22 @@ class OrchestratorService:
                 service_name="orchestrator-service",
                 attributes={"runId": str(run.id), "planId": plan_result["planId"]},
             ):
-                execution_result, current_envelope = self._run_execution_stage(UUID(plan_result["planId"]), context)
+                execution_result, current_envelope = self._run_execution_stage(UUID(str(plan_result["planId"])), context)
             run = self._require_run(run.id)
             integration_event = self._require_integration_event(integration_event.id)
-            run.linked_execution_id = UUID(execution_result["executionId"])
+            run.linked_execution_id = UUID(str(execution_result["executionId"]))
             run.current_step = "ANALYZE"
             run.envelope_snapshot = current_envelope
-            integration_event.linked_execution_id = UUID(execution_result["executionId"])
+            integration_event.linked_execution_id = UUID(str(execution_result["executionId"]))
             self._record_checkpoint(
                 run_id=run.id,
                 step_name="PREPARE",
                 execution_stage=ExecutionStage.PREPARE.value,
                 status=JobStatus.COMPLETED,
-                envelope_snapshot=current_envelope | {"executionContext": {**current_envelope["executionContext"], "stage": ExecutionStage.PREPARE.value}},
+                envelope_snapshot=current_envelope | {"executionContext": {**require_json_object(current_envelope["executionContext"]), "stage": ExecutionStage.PREPARE.value}},
                 result_payload={"executionId": execution_result["executionId"], "jobId": execution_result["jobId"]},
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self._record_checkpoint(
                 run_id=run.id,
@@ -1376,7 +1382,7 @@ class OrchestratorService:
                 envelope_snapshot=current_envelope,
                 result_payload=execution_result,
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self.db.commit()
 
@@ -1384,13 +1390,13 @@ class OrchestratorService:
             with traced_operation(
                 self.db,
                 trace_id=context.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
                 root_span_name="orchestrator.pipeline",
                 span_name="pipeline.analyze",
                 service_name="orchestrator-service",
                 attributes={"runId": str(run.id), "executionId": execution_result["executionId"]},
             ):
-                triage_result, current_envelope = self._run_triage_stage(UUID(execution_result["executionId"]), context, current_envelope)
+                triage_result, current_envelope = self._run_triage_stage(UUID(str(execution_result["executionId"])), context, current_envelope)
             run = self._require_run(run.id)
             run.current_step = "NORMALIZE"
             run.envelope_snapshot = current_envelope
@@ -1402,7 +1408,7 @@ class OrchestratorService:
                 envelope_snapshot=current_envelope,
                 result_payload=triage_result,
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self.db.commit()
 
@@ -1410,14 +1416,14 @@ class OrchestratorService:
             with traced_operation(
                 self.db,
                 trace_id=context.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
                 root_span_name="orchestrator.pipeline",
                 span_name="pipeline.normalize",
                 service_name="orchestrator-service",
                 attributes={"runId": str(run.id), "executionId": execution_result["executionId"]},
             ):
                 normalize_result, current_envelope = self._run_normalize_stage(
-                    UUID(execution_result["executionId"]),
+                    UUID(str(execution_result["executionId"])),
                     context,
                     current_envelope,
                 )
@@ -1432,7 +1438,7 @@ class OrchestratorService:
                 envelope_snapshot=current_envelope,
                 result_payload=normalize_result,
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self.db.commit()
 
@@ -1440,13 +1446,13 @@ class OrchestratorService:
             with traced_operation(
                 self.db,
                 trace_id=context.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
                 root_span_name="orchestrator.pipeline",
                 span_name="pipeline.gate",
                 service_name="orchestrator-service",
                 attributes={"runId": str(run.id), "executionId": execution_result["executionId"]},
             ):
-                gate_result, current_envelope = self._run_gate_stage(UUID(execution_result["executionId"]), context, current_envelope)
+                gate_result, current_envelope = self._run_gate_stage(UUID(str(execution_result["executionId"])), context, current_envelope)
             run = self._require_run(run.id)
             run.current_step = "MEMORY"
             run.envelope_snapshot = current_envelope
@@ -1458,7 +1464,7 @@ class OrchestratorService:
                 envelope_snapshot=current_envelope,
                 result_payload=gate_result,
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self.db.commit()
 
@@ -1466,20 +1472,20 @@ class OrchestratorService:
             with traced_operation(
                 self.db,
                 trace_id=context.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
                 root_span_name="orchestrator.pipeline",
                 span_name="pipeline.memory",
                 service_name="orchestrator-service",
                 attributes={"runId": str(run.id), "executionId": execution_result["executionId"]},
             ):
                 memory_result = self._run_memory_stage(
-                    UUID(execution_result["executionId"]),
+                    UUID(str(execution_result["executionId"])),
                     gate_result,
                     context,
                 )
             run = self._require_run(run.id)
             integration_event = self._require_integration_event(integration_event.id)
-            integration_event.status = "processed"
+            integration_event.status = IntegrationEventStatus.PROCESSED
             run.status = JobStatus.COMPLETED
             run.current_step = "COMPLETED"
             run.envelope_snapshot = current_envelope
@@ -1498,7 +1504,7 @@ class OrchestratorService:
                 envelope_snapshot=current_envelope,
                 result_payload=memory_result,
                 trace_id=run.trace_id,
-                execution_id=UUID(execution_result["executionId"]),
+                execution_id=UUID(str(execution_result["executionId"])),
             )
             self.db.commit()
             return {
@@ -1518,11 +1524,11 @@ class OrchestratorService:
             run.error_message = str(exc)
             run.envelope_snapshot = current_envelope
             run.ended_at = datetime.now(timezone.utc)
-            integration_event.status = "failed"
+            integration_event.status = IntegrationEventStatus.FAILED
             self._record_checkpoint(
                 run_id=run.id,
                 step_name=active_step,
-                execution_stage=current_envelope.get("executionContext", {}).get("stage") if current_envelope else None,
+                execution_stage=require_json_object(current_envelope.get("executionContext", {})).get("stage") if current_envelope else None,
                 status=JobStatus.FAILED,
                 envelope_snapshot=current_envelope,
                 result_payload={},
@@ -1631,7 +1637,7 @@ class OrchestratorService:
             write=True,
         )
         risk_level = getattr(payload, "riskLevel", None)
-        risk_value = risk_level.value if hasattr(risk_level, "value") else str(risk_level or "")
+        risk_value = getattr(risk_level, "value", str(risk_level or ""))
         if context.user.edition == "community" and risk_value == RiskLevel.HIGH.value:
             raise ScopeAuthorizationError(
                 "COMMUNITY_REQUIREMENT_HIGH_RISK_APPROVAL_UNAVAILABLE",
@@ -1716,9 +1722,9 @@ class OrchestratorService:
             },
         )
         plan_result = self.plan_service.create_plan(plan_payload, context)
-        job = self.plan_service.prepare_generate_plan_job(UUID(plan_result["id"]))
+        job = self.plan_service.prepare_generate_plan_job(UUID(str(plan_result["id"])))
         self.db.commit()
-        job_result = self.plan_service.run_generate_plan_job(job.id, UUID(plan_result["id"]), context)
+        job_result = self.plan_service.run_generate_plan_job(job.id, UUID(str(plan_result["id"])), context)
         return {"planId": plan_result["id"], "jobId": str(job.id), "jobStatus": job_result["status"]}
 
     def _run_requirement_plan_stage(
@@ -1727,7 +1733,7 @@ class OrchestratorService:
         requirement_context: dict[str, object],
         context: ServiceContext,
     ) -> dict[str, object]:
-        metadata = requirement_context["metadata"]
+        metadata = require_json_object(requirement_context["metadata"])
         project_id = metadata.get("projectId")
         environment_id = metadata.get("environmentId")
         plan_payload = SimpleNamespace(
@@ -1755,7 +1761,7 @@ class OrchestratorService:
             raise ValueError("created test plan not found")
         plan.requirement_version_id = requirement_version_id
         if isinstance(requirement_context.get("requirementScope"), dict):
-            plan.requirement_scope = dict(requirement_context["requirementScope"])
+            plan.requirement_scope = require_json_object(requirement_context["requirementScope"])
         job = self.plan_service.prepare_generate_plan_job(plan.id)
         self.db.commit()
         job_result = self.plan_service.run_generate_plan_job(job.id, plan.id, context)
@@ -1810,8 +1816,8 @@ class OrchestratorService:
             execution_id,
             context,
             stage=ExecutionStage.NORMALIZE.value,
-            policy_snapshot=current_envelope.get("policySnapshot"),
-            memory_snapshot=current_envelope.get("memorySnapshot"),
+            policy_snapshot=require_json_object(current_envelope.get("policySnapshot") or {}),
+            memory_snapshot=require_json_object(current_envelope.get("memorySnapshot") or {}),
         )
         return result, envelope
 
@@ -1829,14 +1835,14 @@ class OrchestratorService:
             execution_id,
             context,
             stage=ExecutionStage.ANALYZE.value,
-            policy_snapshot=current_envelope.get("policySnapshot"),
-            memory_snapshot=current_envelope.get("memorySnapshot"),
+            policy_snapshot=require_json_object(current_envelope.get("policySnapshot") or {}),
+            memory_snapshot=require_json_object(current_envelope.get("memorySnapshot") or {}),
         )
         return {
             "jobId": str(job.id),
             "jobStatus": job_result["status"],
-            "resultCount": len(triage["results"]),
-            "results": triage["results"],
+            "resultCount": len(require_json_array(triage["results"])),
+            "results": require_json_array(triage["results"]),
         }, envelope
 
     def _run_gate_stage(
@@ -1855,8 +1861,8 @@ class OrchestratorService:
             execution_id,
             context,
             stage=ExecutionStage.GATE.value,
-            policy_snapshot=current_envelope.get("policySnapshot"),
-            memory_snapshot=current_envelope.get("memorySnapshot"),
+            policy_snapshot=require_json_object(current_envelope.get("policySnapshot") or {}),
+            memory_snapshot=require_json_object(current_envelope.get("memorySnapshot") or {}),
         )
         return {
             "jobId": str(job.id),

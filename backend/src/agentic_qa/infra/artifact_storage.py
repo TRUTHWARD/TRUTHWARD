@@ -4,9 +4,17 @@ from __future__ import annotations
 import hashlib
 from abc import ABC, abstractmethod
 from pathlib import Path, PureWindowsPath
+from typing import TypedDict
 from urllib.parse import unquote
 
 from agentic_qa.infra.settings import get_settings
+
+
+class ArtifactWriteResult(TypedDict):
+    storageRef: str
+    contentHash: str
+    byteSize: int
+    adapter: str
 
 
 class ArtifactStorageAdapter(ABC):
@@ -15,7 +23,7 @@ class ArtifactStorageAdapter(ABC):
     adapter_name: str
 
     @abstractmethod
-    def write_artifact(self, *, namespace: str, artifact_id: str, filename: str, payload: bytes) -> dict[str, object]:
+    def write_artifact(self, *, namespace: str, artifact_id: str, filename: str, payload: bytes) -> ArtifactWriteResult:
         raise NotImplementedError
 
     @abstractmethod
@@ -39,7 +47,7 @@ class LocalArtifactStorageAdapter(ArtifactStorageAdapter):
         self.root_dir = Path(configured_root).resolve()
         self.root_dir.mkdir(parents=True, exist_ok=True)
 
-    def write_artifact(self, *, namespace: str, artifact_id: str, filename: str, payload: bytes) -> dict[str, object]:
+    def write_artifact(self, *, namespace: str, artifact_id: str, filename: str, payload: bytes) -> ArtifactWriteResult:
         content_hash = "sha256:" + hashlib.sha256(payload).hexdigest()
         safe_namespace = _safe_component(namespace)
         safe_artifact_id = _safe_component(artifact_id)
@@ -101,9 +109,43 @@ class LocalArtifactStorageAdapter(ArtifactStorageAdapter):
             raise ValueError("artifact storage path escaped adapter root") from exc
 
 
-def artifact_storage_adapter(adapter_name: str = "local") -> ArtifactStorageAdapter:
+class ConfiguredArtifactStorageAdapter(ArtifactStorageAdapter):
+    """Select new writes by configuration and old reads by their safe scheme."""
+
+    def __init__(self) -> None:
+        self.adapter_name = get_settings().artifact_storage_adapter
+
+    def _for_ref(self, storage_ref: str) -> ArtifactStorageAdapter:
+        if storage_ref.startswith(LocalArtifactStorageAdapter._scheme):
+            return LocalArtifactStorageAdapter()
+        if storage_ref.startswith("s3://"):
+            return artifact_storage_adapter("s3")
+        raise ValueError("unsupported artifact storage ref")
+
+    def write_artifact(self, *, namespace: str, artifact_id: str, filename: str, payload: bytes) -> ArtifactWriteResult:
+        return artifact_storage_adapter(self.adapter_name).write_artifact(
+            namespace=namespace, artifact_id=artifact_id, filename=filename, payload=payload,
+        )
+
+    def read_artifact(self, storage_ref: str) -> bytes:
+        return self._for_ref(storage_ref).read_artifact(storage_ref)
+
+    def delete_artifact(self, storage_ref: str) -> None:
+        self._for_ref(storage_ref).delete_artifact(storage_ref)
+
+    def read_runner_report(self, *, execution_id: str, task_id: str, filename: str) -> bytes:
+        return LocalArtifactStorageAdapter().read_runner_report(execution_id=execution_id, task_id=task_id, filename=filename)
+
+
+def artifact_storage_adapter(adapter_name: str | None = None) -> ArtifactStorageAdapter:
+    if adapter_name is None:
+        return ConfiguredArtifactStorageAdapter()
     if adapter_name == "local":
         return LocalArtifactStorageAdapter()
+    if adapter_name == "s3":
+        from agentic_qa.infra.s3_artifact_storage import S3ArtifactStorageAdapter
+
+        return S3ArtifactStorageAdapter()
     raise ValueError(f"unsupported artifact storage adapter: {adapter_name}")
 
 

@@ -393,6 +393,8 @@ class CoverageReadinessService:
                 and impact_fresh
                 and coverage_fresh
                 and latest_execution
+                and latest_impact
+                and latest_coverage
                 and latest_replay.impact_result_id == latest_impact.id
                 and latest_replay.coverage_snapshot_id == latest_coverage.id
                 and latest_replay.base_execution_id == latest_execution.id

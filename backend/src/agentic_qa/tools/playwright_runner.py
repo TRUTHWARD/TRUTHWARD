@@ -104,9 +104,12 @@ class PlaywrightRunner(RunnerAdapter):
         screenshot_path = artifact_dir / "visual-pre-action.png"
         dom_path = artifact_dir / "dom-snapshot.json"
         accessibility_path = artifact_dir / "accessibility-tree.json"
-        semantic_action = request.config.get("semanticAction") if isinstance(request.config.get("semanticAction"), dict) else {}
-        target = semantic_action.get("semanticTarget") if isinstance(semantic_action.get("semanticTarget"), dict) else {}
-        hints = semantic_action.get("targetHints") if isinstance(semantic_action.get("targetHints"), dict) else {}
+        raw_action = request.config.get("semanticAction")
+        semantic_action = raw_action if isinstance(raw_action, dict) else {}
+        raw_target = semantic_action.get("semanticTarget")
+        target = raw_target if isinstance(raw_target, dict) else {}
+        raw_hints = semantic_action.get("targetHints")
+        hints = raw_hints if isinstance(raw_hints, dict) else {}
         selector = str(hints.get("selector") or hints.get("css") or "")
         role = str(target.get("role") or "generic")
         name = str(target.get("name") or target.get("intent") or "visual target")
@@ -803,7 +806,8 @@ class PlaywrightRunner(RunnerAdapter):
     ) -> list[RunnerArtifactRef]:
         if not report:
             return []
-        browser = report.get("browser") if isinstance(report.get("browser"), dict) else {}
+        raw_browser = report.get("browser")
+        browser = raw_browser if isinstance(raw_browser, dict) else {}
         common_metadata = {
             "source": self.runner_id,
             "executionMode": "actual",
@@ -862,7 +866,8 @@ class PlaywrightRunner(RunnerAdapter):
         command: list[str],
         actual_execution: bool,
     ) -> dict[str, Any]:
-        browser = report.get("browser") if isinstance(report.get("browser"), dict) else {}
+        raw_browser = report.get("browser")
+        browser = raw_browser if isinstance(raw_browser, dict) else {}
         return {
             "executionMode": "actual",
             "actualExecution": actual_execution,

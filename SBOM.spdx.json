@@ -2,7 +2,7 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
     "comment": "Generated from exact Python and npm lockfiles for review only; no dependency payload is bundled.",
-    "created": "2026-11-24T17:55:11Z",
+    "created": "2026-12-01T14:14:45Z",
     "creators": [
       "Tool: truthward-build-oss-sbom/1"
     ]
@@ -11,7 +11,7 @@
   "documentDescribes": [
     "SPDXRef-Package-TRUTHWARD-OSS-Review"
   ],
-  "documentNamespace": "https://truthward.example/spdx/oss-review/1904c0b1a96a6ba9a9176dd224146228d7cfb533e931ba8684da6e85cdd5682f",
+  "documentNamespace": "https://truthward.example/spdx/oss-review/ea5ae800dd4c67f232b29b600c604864f2c4683e5e932dffacc508f6d58b1c64",
   "hasExtractedLicensingInfos": [],
   "name": "TRUTHWARD-OSS-approved-source-export-SBOM",
   "packages": [
@@ -25,7 +25,7 @@
       "licenseDeclared": "Apache-2.0",
       "name": "TRUTHWARD OSS approved source export",
       "primaryPackagePurpose": "SOURCE",
-      "versionInfo": "d51997ed261303d7f263f82000d02dd4fc086430"
+      "versionInfo": "85542692cde654d7164189c80d8bef8e637feb6d"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-39d35dad8affed51",
@@ -51,31 +51,6 @@
       "name": "@adobe/css-tools",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "4.5.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-83a310688f1420e2",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "df4899b403e0cfe2d3218a1e8afa98a3ce777f4da305849de6e1a71a9905574337c4eb7d68def77ab920600999538df1e157ea7272f15bd2a98374792c2e1863"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@ampproject/remapping/-/remapping-2.3.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@ampproject/remapping@2.3.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "Apache-2.0",
-      "name": "@ampproject/remapping",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.3.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-c6dcc4e3c2e1a222",
@@ -651,6 +626,56 @@
       "name": "@bcoe/v8-coverage",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "1.0.2"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-11c69effe0eadadd",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "0932caa8b22d442122c4401ec03dff8fd0c1dffa3dea0a533c3e1e275bfe0c63a5c594599dc45090662aaa70060ac71877a44d7977c67a2b82a61b0fb6ac887d"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.0.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/@cacheable/memory@2.2.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "@cacheable/memory",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "2.2.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-6a992e7570a79b10",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "6ee8a980e5439243d7351e7ec41a43c3b664da7d44bd4eea04908d51c2fbae143ffe47e93973c0bd0e75d4eb34be92d8275a599efb9d372b6442dda1b2ddf0a8"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.0.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/@cacheable/utils@2.5.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "@cacheable/utils",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "2.5.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-4771e37941a6e9da",
@@ -1478,20 +1503,20 @@
       "versionInfo": "4.12.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-30b1dcd64f4f161e",
+      "SPDXID": "SPDXRef-Package-npm-b15ce0250e29702e",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "63790a2ef0b576f4ce4fea0696a350d572ea2ba0f51d4d985cf739d8d98094965b30c583cc66173223d127c4d80f7f66b83fce4e395998d27889beddbd2acc04"
+          "checksumValue": "5ab4c7ee78a823d40f6383591a7b32c2679cb3025d81eab804233beaaa24f558234cedbd66053352f72e24b54f61540ce2e0db68f054d0cdf747d0c8c48f17df"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.6.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@eslint/config-array@0.23.5",
+          "referenceLocator": "pkg:npm/@eslint/config-array@0.23.6",
           "referenceType": "purl"
         }
       ],
@@ -1500,7 +1525,7 @@
       "licenseDeclared": "Apache-2.0",
       "name": "@eslint/config-array",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.23.5"
+      "versionInfo": "0.23.6"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-b179d72637330027",
@@ -1603,20 +1628,20 @@
       "versionInfo": "3.0.5"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-422d4bf8e0631172",
+      "SPDXID": "SPDXRef-Package-npm-bdb50accd7a3cf9f",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "f82340cf182592ba4d7ff90acb0a907e4ef8423b5c7ae384ed09be005f26891bcf17fc2698ae7e3893a0561dc05534f744fda61f7f8539ac65139bfbda8c24d0"
+          "checksumValue": "2243befca114bf06d5a62511660f8fef317be33e49c5ed14809c559e2f91b681d0e8866279768ed3692669da266a9feafa5e9b73f8dd3c61aa4e386e667bb3d5"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@eslint/plugin-kit/-/plugin-kit-0.7.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@eslint/plugin-kit/-/plugin-kit-0.7.3.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@eslint/plugin-kit@0.7.2",
+          "referenceLocator": "pkg:npm/@eslint/plugin-kit@0.7.3",
           "referenceType": "purl"
         }
       ],
@@ -1625,7 +1650,7 @@
       "licenseDeclared": "Apache-2.0",
       "name": "@eslint/plugin-kit",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.7.2"
+      "versionInfo": "0.7.3"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-e995115b6a410e11",
@@ -1753,29 +1778,29 @@
       "versionInfo": "0.4.3"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-9b359a5ae832df14",
+      "SPDXID": "SPDXRef-Package-npm-22c1cba80743b418",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "f9283a18247fc32d684a640316ae0b4030219b71132a7a2bc4dfb2e676cb50b391dcfd1cd787f65aeaf38f7ff1a8f5ed6ac2c57c7779891150ec026de0a1f673"
+          "checksumValue": "18f9bf0dbbe4e512e68519f15c86bb9d3a4ad31b65e04d308f432c96cb8d889d45211394fb6fbd960502fdd805ec4cb84025a17c4b20c6294c44c09d1cf7c37f"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@istanbuljs/schema/-/schema-0.1.6.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@istanbuljs/schema@0.1.6",
+          "referenceLocator": "pkg:npm/@isaacs/nonrecursive-glob-match@1.1.0",
           "referenceType": "purl"
         }
       ],
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "@istanbuljs/schema",
+      "licenseDeclared": "BlueOak-1.0.0",
+      "name": "@isaacs/nonrecursive-glob-match",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.1.6"
+      "versionInfo": "1.1.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-a1f3d4202ed9a0a4",
@@ -1853,20 +1878,20 @@
       "versionInfo": "3.1.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-dc639c066f9a6db5",
+      "SPDXID": "SPDXRef-Package-npm-eb7f20bd603eac96",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "71843ddf5d20aeac6e7966e5f96b885086a251a0dc8fb58eab97d58449633558117ce52163d7f2db34ef7e8a96b2779b87c4a5ef45527056c80af2672ca0743a"
+          "checksumValue": "4fb8dffb9ce0b191f0349e25bd0eff69ecdbca4d27357fb32555a998703b558b04c7b6bbaabe5183921bb4916a920cdee58dacaeeab545463c43cdfb39dee217"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.5.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@jridgewell/sourcemap-codec@1.5.5",
+          "referenceLocator": "pkg:npm/@jridgewell/sourcemap-codec@1.6.0",
           "referenceType": "purl"
         }
       ],
@@ -1875,7 +1900,7 @@
       "licenseDeclared": "MIT",
       "name": "@jridgewell/sourcemap-codec",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "1.5.5"
+      "versionInfo": "1.6.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-090960f42edb7c7e",
@@ -1901,6 +1926,56 @@
       "name": "@jridgewell/trace-mapping",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "0.3.31"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-70039fdcc2a898b5",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "59bcc4f6c76642d2b2f2facd3daf41467c19879505e2cd4a4e648ad0a5152e8dde7dfe4195034d5839c53a8b8da4a7cf2839e6b3dc729c98ec3188cc693fda15"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/@keyv/bigmap/-/bigmap-1.3.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/@keyv/bigmap@1.3.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "@keyv/bigmap",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.3.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-5d9ed442cd68df0c",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "7579f715984fbf4512fbb76d26c222d91f9ceea5988917a8121e73527b5609fe284a930d89bf050e14a879dea6dd0c99771e612bb88b164624deb371c2df2f4c"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/@keyv/serialize@1.1.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "@keyv/serialize",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.1.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-f4e296e9602dbc5a",
@@ -3003,20 +3078,20 @@
       "versionInfo": "18.3.7"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-a4a8ec29938f9596",
+      "SPDXID": "SPDXRef-Package-npm-bdf26138f8a07eb3",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2048286fbf17d76ac7a549ad73016c5e165d54626dc1354ff058822d9911e8695856b9763dcb81f8a842139065542fde429427bbc59746d90766e3daafe80244"
+          "checksumValue": "cf7297935f959be77cd9946994ea02f3d868e117f575ae63bbab31f3fffdd869cde77d94eb60c63e31025e4915aad63322fd33a099693b7f525f667db64e8b57"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/eslint-plugin@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/eslint-plugin@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3025,23 +3100,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/eslint-plugin",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-f212fc6499a2e528",
+      "SPDXID": "SPDXRef-Package-npm-05b8944d7440c1b8",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "099e273315b082ed4710414d91e682a6dadaf500ad92629d81fdec5a1d6b975b6b2219b12e29604d5e1cc1c6d0e307a69d3e2c59037c09a28e99d631fa0da030"
+          "checksumValue": "79cafc01876283b6af564c5a1dd42fc479c827f98eca588ee06bffb9617cabaf6f05ec3fcf7b1ec6a0701d4657e55aa5f8db34c38b07ea004b9080866cebc990"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/parser@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/parser@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3050,23 +3125,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/parser",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-1d937f329d2b7c9d",
+      "SPDXID": "SPDXRef-Package-npm-6e5cc85c1f7ac2c2",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "4b19cf85b4ec19a862cc381bbbba2a147ff156dcc8a8c77fb3e5ad9d2c4dc49649a4b6dd4f920f77383c119c4edfe3e829a8579b024b78d40ea4a25bdff6e2ed"
+          "checksumValue": "cff9b29ae13e26511e48522fdcca3bd04be01b5673ef81e5d080df1317d7bad01100ff37e1bb7e329a530fb9950309993b419dc5d3808b48db4da9bbe3d787ea"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/project-service@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/project-service@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3075,23 +3150,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/project-service",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-906aaf22bbbd809a",
+      "SPDXID": "SPDXRef-Package-npm-f3e65b03aadb494d",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "12c6e5f0e498895c41a2462058f7fb5555a0fc113bf7cc178629a79fd30bf4fb79aa80dff1b7d09608e529747f93df3e01c37394b298ae909cadcb99f4364b82"
+          "checksumValue": "92939da6ee02a56379537f28c777fbdbb0f059106d500561c9426da930587b981fdb0628c5a73b3e028fd78b71af137b20256d72394b7738ea7d18294a70cabd"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/scope-manager@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/scope-manager@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3100,23 +3175,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/scope-manager",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-45f33d3b46655510",
+      "SPDXID": "SPDXRef-Package-npm-a17f57b5c044fc85",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "8fa1b31aa0a245d03b421babd9556629902404b7e71c541fc784da2462fd44cbde66a0a8e3c8d21c73b40d3822cc49c686d5a7aa66ed0944aba9291d898ff41e"
+          "checksumValue": "a74ef002e692e818c26203925ca262e1886f4e701fedf886dfb7bd4c77299d869012dd908934d86562b05053607918b2c2232e75ace1ce075d022ad9d06807b5"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/tsconfig-utils@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/tsconfig-utils@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3125,23 +3200,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/tsconfig-utils",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-b5981eafef555243",
+      "SPDXID": "SPDXRef-Package-npm-459937cf16c5fcdc",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "623699ecf448e6a63b6b1d8bdcf6ef5f4ad1c86b62a4045e096b349a18430478c7fef9748340689da197aca74aa4c6c822c308c0381b93fc739014f2025b52e6"
+          "checksumValue": "095dd8de56bc97717d00d7f171fa604928908094dee0878b128655e0efe0716f3a520a7c5fa48a890d2f9be41e81769121b6c33289196521770350a0894fe43f"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/type-utils@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/type-utils@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3150,23 +3225,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/type-utils",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-35cda58e160278b1",
+      "SPDXID": "SPDXRef-Package-npm-6be4785d2e891683",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2524b058dcbe1f413fd358c910cfa1ad7e8dd0e143cc5cde2211c54804b4d6d95569ebe91bc705c9844f852e728c63af054c77b2a40754c8c22f508065933106"
+          "checksumValue": "3299ccac90953693f58952fc3621e4419810a883011f97b00c650f061d69a905f016d3058ec975334dd07183d79afeacb42284885d0f37b0866d4d596d717310"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/types@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/types@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3175,23 +3250,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/types",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-6adf9aea796f9606",
+      "SPDXID": "SPDXRef-Package-npm-0940400fb69f67cd",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "25ba00136b30698b78b5bd5f1e11d30011362be38bcb4f577dc4db8679383f0f7a7fd75dd9ef6262c276f20060807968e73e71d6b9325af70fa13b8d4dde281a"
+          "checksumValue": "c0bdf8f24ea5f760cd1be90f3f9ad5a4ac0d068cfb6b7c51672dd33ca735bb2990b6d77bbbb81c32fdde10d99cba1e028c2e263b71533340d8b2d1573320cbbb"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/typescript-estree@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/typescript-estree@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3200,23 +3275,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/typescript-estree",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-6bf0433379e62dd8",
+      "SPDXID": "SPDXRef-Package-npm-642ab4784255f440",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "8178b0207b18ade6e8c5e26e70728fbe0c25edd5ede74985f2cd7f734d1c3ff5a8553c9628576d7e1456c198976055391f63bcbd5a122cdadec45663612fd218"
+          "checksumValue": "2295973f15d7a26cf1c9372f8e16497b181dbed4d1d53a282c03e9bb1cda1aa43c047965d657f862ca7f05313f9745394c9fb1d63ec1e1b10cf292d1aef63e5c"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/utils@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/utils@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3225,23 +3300,23 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/utils",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-f86d7b11287ba7cd",
+      "SPDXID": "SPDXRef-Package-npm-706b14251ca0b55b",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "f02ef50509068e23265eda29ee91d526ed65d8d3528457640b20fa6b67b3cece6f53f2f72d1b5bebd12d72d785c33d2660c3f32203b0d27e8e57854151665dec"
+          "checksumValue": "5d26663ad3146d608120cfb604ad77e05c8c1719a5975996da63cb93f3d2c18418cc620f320240a8bf76f54e2a5d58b32efed7ab96fbaf8d7fa3b3a66eec24d2"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@typescript-eslint/visitor-keys@8.65.0",
+          "referenceLocator": "pkg:npm/@typescript-eslint/visitor-keys@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -3250,7 +3325,7 @@
       "licenseDeclared": "MIT",
       "name": "@typescript-eslint/visitor-keys",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-9ca90e120bf4374c",
@@ -3278,20 +3353,20 @@
       "versionInfo": "4.7.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-911d93298f9eb06f",
+      "SPDXID": "SPDXRef-Package-npm-f6828dd38f4177c0",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "344196252d9736ed8f7d12d0c0e3b70932a3d6d4c44f1341764e39e2f0f154187125884f680fde4b49c023473ed449753fb6bad33f3e8be66b4281844b07862a"
+          "checksumValue": "c4be0d91b571fd4aaa0c769748ecaf07caac4a82d0f9d54d191f47d8187fe20810b6668f14d3d40bd81943029978f2ce43a583720c175673ee9455bd7821edd3"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-3.2.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-5.1.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/coverage-v8@3.2.7",
+          "referenceLocator": "pkg:npm/@vitest/coverage-v8@5.1.1",
           "referenceType": "purl"
         }
       ],
@@ -3300,48 +3375,73 @@
       "licenseDeclared": "MIT",
       "name": "@vitest/coverage-v8",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
+      "versionInfo": "5.1.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-5f03b65377a3436c",
+      "SPDXID": "SPDXRef-Package-npm-07c2e3a046aea0ae",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "13c7815da2a26eebc7da949912b3a37556f9bc5e0f6ca61cae796e053631124d65fd5861c1983591942c76d8eaf82b05e4217275fd91764cfb8c31ca4a2b22df"
+          "checksumValue": "a45f673071eec90cf2117764597ddde3012510a8f299f2f94c4a287de8099ff8cad968e64cb39c24a7c9eff63060661d6d97fc11baede150d4a013e24ee3bdce"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/expect/-/expect-3.2.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/expect@3.2.7",
+          "referenceLocator": "pkg:npm/@vitest/istanbul-lib-coverage@2.1.1",
           "referenceType": "purl"
         }
       ],
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
-      "name": "@vitest/expect",
+      "name": "@vitest/istanbul-lib-coverage",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
+      "versionInfo": "2.1.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-a87d8720a42a453d",
+      "SPDXID": "SPDXRef-Package-npm-fbefe0dab4c5f8ae",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "4ebaf48583bd08cdd68fa92c5874612bd219a4863ac1330ee6efcca97bab3314f9eec58168e3c4b4fdceabad22859ba1e49b226a029fcfde4e7317443fa741ac"
+          "checksumValue": "41b6bef0ea504006d6ae6ab7bb5a2587a8ea13fbf25b839825ee932ebad30695e18c985b63b3acebdc3256f31098d03ae0a26119de6743f73b9788a8f2d3c21d"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/mocker/-/mocker-3.2.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/mocker@3.2.7",
+          "referenceLocator": "pkg:npm/@vitest/istanbul-lib-report@2.1.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "@vitest/istanbul-lib-report",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "2.1.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-236ad6670c3fe390",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "6f63a04c1e3edc899621569f5ca6b3257c0b2b043150d9e2c7a6f7c54bd44cc87b4725e5aedce8c5f66bf1a133f7390738c012e0ae65bb74ef156a2255e55342"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/@vitest/mocker@5.1.1",
           "referenceType": "purl"
         }
       ],
@@ -3350,98 +3450,23 @@
       "licenseDeclared": "MIT",
       "name": "@vitest/mocker",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
+      "versionInfo": "5.1.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-9919803591ec7f2e",
+      "SPDXID": "SPDXRef-Package-npm-e408497d6e0ca952",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2941e5c2a56ed2c4658427723dd43fc01a137d16a18d4932d4cb9b3a6630f5f59f219cb580da07a6e69a4013c068c69561d4181c92eeaf38fc1020a3e4ec13a8"
+          "checksumValue": "e8af02e9a9501b5fd873cfd9236da2252ec912cc4f755ceab6a0eafbfc4ce19d26195ca47a63158cb86a332feaebf207606de4283f21292c117a7fd977223dbd"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-3.2.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@vitest/spy/-/spy-5.1.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/pretty-format@3.2.7",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "@vitest/pretty-format",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-b5b50d6d6fe112f1",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "b01f72e28be5b6840ff966943f0992c4ef56220f4883af780e2e4f6a554fb181e4940744d36ee67a1a56176490495abe93ab0581a8af6d38d327064b4876de74"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/runner/-/runner-3.2.7.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/runner@3.2.7",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "@vitest/runner",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-971eff2aaebae717",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "ec2f8cc12870b41488e41bb0a32837b3f898d5e1cbf4f2807fe3b5c1587f4dd9e35d4b64a0bffd610b6b7bdd22e0cb4d5cce9e74fd70276cce0697c2ca1212ee"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-3.2.7.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/snapshot@3.2.7",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "@vitest/snapshot",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-22f9e756a696ec3a",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "436790188e9dd8bfe106d674a8db8a7001a277af172ba72fd71b2868899ae8f6898473e8a9c109858a5767fe66c8232a90d82d3fa50ab8185b7349c72a7ae4b9"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/spy/-/spy-3.2.7.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/spy@3.2.7",
+          "referenceLocator": "pkg:npm/@vitest/spy@5.1.1",
           "referenceType": "purl"
         }
       ],
@@ -3450,32 +3475,7 @@
       "licenseDeclared": "MIT",
       "name": "@vitest/spy",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-96741572b00af9c8",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "c7a04339deddca8dcf14b63723dfc7276e57ffa3aeae1197936fc1f6039934f17b5c35637812b8934d65404e6ebc3a5bba1784ae1f75a98b84d44d8e1232b747"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/@vitest/utils/-/utils-3.2.7.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/@vitest/utils@3.2.7",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "@vitest/utils",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
+      "versionInfo": "5.1.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-505a9f9efa278768",
@@ -3828,20 +3828,20 @@
       "versionInfo": "2.0.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-5700025c098d621d",
+      "SPDXID": "SPDXRef-Package-npm-e4ee878bf938987b",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "051442f1545963647867894520bdf93303579b056a062b72bce230113b6c092c2f8e5d0876016ccbd36175a03a8fbe2751db49265232a5e461a436a6d7d5aade"
+          "checksumValue": "94f7696a0935dc035757e1c294912909933b914b25e5772f82a2b36616a3e957b5645202718dac1a100dd67d6f4f4b4c2fa11c953edb7d5813c6a2f9ec6929a3"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-0.3.12.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.0.8.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/ast-v8-to-istanbul@0.3.12",
+          "referenceLocator": "pkg:npm/ast-v8-to-istanbul@1.0.8",
           "referenceType": "purl"
         }
       ],
@@ -3850,7 +3850,7 @@
       "licenseDeclared": "MIT",
       "name": "ast-v8-to-istanbul",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.3.12"
+      "versionInfo": "1.0.8"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-8923814b17bf7296",
@@ -4003,20 +4003,70 @@
       "versionInfo": "5.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-2819cce00077b305",
+      "SPDXID": "SPDXRef-Package-pypi-d249a29ace22d0f4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "afb34bb96846a60ee4fb054777272e442838a0997050205b67c3d7dc7255abdd"
+        }
+      ],
+      "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://files.pythonhosted.org/packages/1f/53/82efbf7018401b60be90ee33e07d6a975a29e681c5c32a755abcaa8c3120/boto3-1.44.11.tar.gz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:pypi/boto3@1.44.11",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "boto3",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.44.11"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-pypi-d0f506bc11b6b648",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c889792a88e04cc9f0b6eebc742112e5edb2710fe932f4c9a3ba784f92f09d75"
+        }
+      ],
+      "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://files.pythonhosted.org/packages/c3/d5/4adb74ed2633ac703e7574d8f48765a3ac7b0b3e38d82e5a24711af55c09/botocore-1.44.11.tar.gz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:pypi/botocore@1.44.11",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "botocore",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.44.11"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-abb18b76782314ff",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "49c43822ebc8105d533253fb66dfaf8c9ffff7394f6f64837315b13376e4f2ceade8619d27b28ed5d09c4e274e3c929e3d6df42c4ff6713ef00b23e1a3dfd6c6"
+          "checksumValue": "628bd0debce168b308ac38cd0cc90d4b4d6d79af77aa11211b9c72f1febe47497e770dca8bee6c0a822823de368ae2d94c75a881692d830543854d3d88d12299"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.9.tgz",
+      "downloadLocation": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/brace-expansion@5.0.9",
+          "referenceLocator": "pkg:npm/brace-expansion@5.0.12",
           "referenceType": "purl"
         }
       ],
@@ -4025,7 +4075,7 @@
       "licenseDeclared": "MIT",
       "name": "brace-expansion",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "5.0.9"
+      "versionInfo": "5.0.12"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-d0cb990a4b1203d1",
@@ -4053,29 +4103,29 @@
       "versionInfo": "4.28.7"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-9d2a7a666dfd899c",
+      "SPDXID": "SPDXRef-Package-npm-a3157716f9dcc511",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "6fa225bacf9cdd1add0e4f8984b2940107f3ce02c43f2eb0717a92edfff17b51044efb033fa18e446ed216e3ace9c203e5892a7215bf2d765b5f96dcf23ed971"
+          "checksumValue": "eb473200ecad89bfcecc1c3524d4a8495fdba0ad40b47af20c88ef54193b5db378ba07e4337f92af2edf1233603cc1a03a3b9a64f029f2bb99d02c5a7f0caaf6"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/cac/-/cac-6.7.14.tgz",
+      "downloadLocation": "https://registry.npmjs.org/cacheable/-/cacheable-2.5.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/cac@6.7.14",
+          "referenceLocator": "pkg:npm/cacheable@2.5.0",
           "referenceType": "purl"
         }
       ],
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "MIT",
-      "name": "cac",
+      "name": "cacheable",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "6.7.14"
+      "versionInfo": "2.5.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-d37a539c5ab2de48",
@@ -4153,20 +4203,20 @@
       "versionInfo": "5.6.3"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-ba600c5d50e9c546",
+      "SPDXID": "SPDXRef-Package-pypi-a3a78e2a00202d94",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "024c88eeec92ca068db80f02b8b07c9cef7b9fe261d1d535abfd5abd6f6af432"
+          "checksumValue": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/c9/c7/424b75da314c1045981bd9777432fad05a9e0c69daa4ed7e308bbaffe405/certifi-2026.6.17.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/certifi@2026.6.17",
+          "referenceLocator": "pkg:pypi/certifi@2026.11.20",
           "referenceType": "purl"
         }
       ],
@@ -4175,23 +4225,23 @@
       "licenseDeclared": "MPL-2.0",
       "name": "certifi",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2026.6.17"
+      "versionInfo": "2026.11.20"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-9e7310d700ed790b",
+      "SPDXID": "SPDXRef-Package-npm-1d4f82395af273f1",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "e333617490ff88e8d21f4034e5e6be29ee8c5399a6a5071b42c48e92075a50c27dcd39434c3fc6625c28866204daed206b11d88951c49f5170f6667f92d25683"
+          "checksumValue": "5d602dc09e8e1cefad8f410a0acd18d946a69f23b1b1e65696d538c76536c21f20e008a0763c2fb548ef2cfdadaa403f6afc4712dcf135aa86abf6063707242a"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/chai/-/chai-5.3.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/chai@5.3.3",
+          "referenceLocator": "pkg:npm/chai@6.3.0",
           "referenceType": "purl"
         }
       ],
@@ -4200,7 +4250,7 @@
       "licenseDeclared": "MIT",
       "name": "chai",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "5.3.3"
+      "versionInfo": "6.3.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-5abf06b4f4e812d3",
@@ -4276,31 +4326,6 @@
       "name": "charset-normalizer",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "3.4.9"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-1ee78cab4d5cfe38",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "3c025d0c9baca319f09b55705b4ed55b050dd6c97bb26982dce2a082f9dd24569dc710d1c852415ff8209eefca138910001edadc3a7c7ff6170b5165529ad698"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/check-error/-/check-error-2.1.3.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/check-error@2.1.3",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "check-error",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.1.3"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-7e078d9f20bd0123",
@@ -4553,20 +4578,20 @@
       "versionInfo": "7.15.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-2a5a64f16af6c32b",
+      "SPDXID": "SPDXRef-Package-npm-67104658cbe428f8",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "checksumValue": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+      "downloadLocation": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/cross-spawn@7.0.6",
+          "referenceLocator": "pkg:npm/cross-spawn@7.1.2",
           "referenceType": "purl"
         }
       ],
@@ -4575,7 +4600,7 @@
       "licenseDeclared": "MIT",
       "name": "cross-spawn",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "7.0.6"
+      "versionInfo": "7.1.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-4434d8863455b6d4",
@@ -4751,31 +4776,6 @@
       "name": "decimal.js",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "10.6.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-330a293c756c684b",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "87993fe54e74209245a737cbea73bd8da6ae99f8cefdfd8d8cafe8601d838f39b8a7d2fedd3f6a5a966a6768406cb3eeb98abdc2b534f164320532f919b3e4e5"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/deep-eql/-/deep-eql-5.0.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/deep-eql@5.0.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "deep-eql",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "5.0.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-465605097fdd3e60",
@@ -4978,20 +4978,20 @@
       "versionInfo": "6.0.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-af9c15347b4191e3",
+      "SPDXID": "SPDXRef-Package-npm-9590debbd503b583",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "8c44280b093c8726f6019ce220e2e10eaa66e7edb0c39b8813a9643bfea370e0aeb1f93a2e1307a575df04b5d367b61dcadd23e15a1442feae18d61b756fa404"
+          "checksumValue": "a681c6a4e4400688c926e72757d29b39abc44d6f250559e98645bbec4479fc1439173ee85d2a0235e93b207def4799d18ddb04cfddba89b1585fc2ad2d099dcb"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-1.7.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/es-module-lexer@1.7.0",
+          "referenceLocator": "pkg:npm/es-module-lexer@2.3.2",
           "referenceType": "purl"
         }
       ],
@@ -5000,7 +5000,7 @@
       "licenseDeclared": "MIT",
       "name": "es-module-lexer",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "1.7.0"
+      "versionInfo": "2.3.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-dfe0e1388cfd7c74",
@@ -5078,20 +5078,20 @@
       "versionInfo": "4.0.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-fe57a56030a2b6af",
+      "SPDXID": "SPDXRef-Package-npm-7e041d9b5cc04ab8",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "9ee28abcdfa82013b492837b4e6edd9649a791cdb59adb744092f000ace32ead78cba9514dd546dfa3191c9f1e407c1d24cc196d034c94f39879d32afe8549bd"
+          "checksumValue": "fb95a0e29fb37b7b06d5612b62050eff71f521021f141ca6554034168fd74de04e2d2e9440851e929489f2c751927eceef08e1f386f9e70feba2a6af1f669272"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/eslint/-/eslint-10.8.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/eslint@10.8.0",
+          "referenceLocator": "pkg:npm/eslint@10.15.0",
           "referenceType": "purl"
         }
       ],
@@ -5100,7 +5100,7 @@
       "licenseDeclared": "MIT",
       "name": "eslint",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "10.8.0"
+      "versionInfo": "10.15.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-f9d13ec82de77bc9",
@@ -5553,20 +5553,20 @@
       "versionInfo": "6.5.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-41f64bb7bbb65e10",
+      "SPDXID": "SPDXRef-Package-npm-bc14f8e8a56363c1",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "5d74d4c02be2b1ae6869c34644ff527cdb5804d00c8be44fc011666e564417b37bb301d8412ebf65f93b491c31e03e63dc21f6d7560d45ca350c430d55f6429d"
+          "checksumValue": "f8f1531c84c8d3c2481a19cda46348f13f229d4a6065f93718d12a7d3f51db3655da21578370afab34a5fee121b3b4d21ae8d84442c400dc83bd2f058fbf92ed"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-8.0.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-11.1.5.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/file-entry-cache@8.0.0",
+          "referenceLocator": "pkg:npm/file-entry-cache@11.1.5",
           "referenceType": "purl"
         }
       ],
@@ -5575,23 +5575,23 @@
       "licenseDeclared": "MIT",
       "name": "file-entry-cache",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.0.0"
+      "versionInfo": "11.1.5"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-9d73712fa903fb42",
+      "SPDXID": "SPDXRef-Package-pypi-240f059871bb1e7f",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7be2ad23a14607ccc71808e68fe30848aeace7058ace17852f68e2a68e310402"
+          "checksumValue": "4c5ee627c401f1863ac6a0de9a14a28d3bb5f8c730b45e2fd6e5dbc79cf34b9e"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/c0/80/8232b582c4b318b817cf1274ba74976b07b34d35ef439b3eb948f98645a1/filelock-3.32.0.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/e6/86/a5b9ec254b90efb180e390e31a4fa50a93b714d6e4174fa9a4ee25607159/filelock-4.3.1.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/filelock@3.32.0",
+          "referenceLocator": "pkg:pypi/filelock@4.3.1",
           "referenceType": "purl"
         }
       ],
@@ -5600,7 +5600,7 @@
       "licenseDeclared": "MIT",
       "name": "filelock",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.32.0"
+      "versionInfo": "4.3.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-e0f0df1d8d963ccf",
@@ -5628,20 +5628,20 @@
       "versionInfo": "5.0.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-75997d37c395b5d9",
+      "SPDXID": "SPDXRef-Package-npm-3d2371269e2f14c5",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "7fb71c14f2b7497147a71d795081b2449fc525072db8a674cd5b8dddfac1a381e72b771acbd5445b447ac8f6051c2d0082a86e90fcca8eadb6b790e6032a86cb"
+          "checksumValue": "7fef8163da5393ef7cdf12b514bce52e998cd22d33fa31e6c7740448691444c5ee8d0673d64e70cf05fa8639d0f20a1a0f407eb189c32b5c99e8c4f265f51aa8"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/flat-cache/-/flat-cache-4.0.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/flat-cache/-/flat-cache-6.1.23.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/flat-cache@4.0.1",
+          "referenceLocator": "pkg:npm/flat-cache@6.1.23",
           "referenceType": "purl"
         }
       ],
@@ -5650,7 +5650,7 @@
       "licenseDeclared": "MIT",
       "name": "flat-cache",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.0.1"
+      "versionInfo": "6.1.23"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-32e9bc158909168a",
@@ -5672,20 +5672,20 @@
       "versionInfo": "25.12.19"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-29d19681456eb9e5",
+      "SPDXID": "SPDXRef-Package-npm-1ac05589e423f15e",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "ff38a95f1c8eeab1afb8d1838942d8f4cbc419291bda0686e06187e3280c8b4659cf23077546419a7b499b1e71d46d95b8fcad0b018de31b093fa730fac2bebd"
+          "checksumValue": "e7ec9b841640344271687dd7e5ebc015ab54c4b7c41d2afb9fa91827ed50774994aabe1ebbd8087fa1836d61dff112628c7ae38cef06fa56b5e1294bd92792d5"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/flatted/-/flatted-3.4.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/flatted/-/flatted-3.4.4.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/flatted@3.4.3",
+          "referenceLocator": "pkg:npm/flatted@3.4.4",
           "referenceType": "purl"
         }
       ],
@@ -5694,7 +5694,7 @@
       "licenseDeclared": "ISC",
       "name": "flatted",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.4.3"
+      "versionInfo": "3.4.4"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-a3160e0d591c6042",
@@ -5770,31 +5770,6 @@
       "name": "gensync",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "1.0.0-beta.2"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-e37f40a21f559759",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "5a3972ae89669bcb83a66fe8806c976576f567e09ad81f0d6c9c2a0558346b12bd19b05ea12ef2195eaf8d79d87469ba5f9de27a112ec716f288aa7c42637857"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/glob/-/glob-13.0.6.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/glob@13.0.6",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BlueOak-1.0.0",
-      "name": "glob",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "13.0.6"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-52cd10862bd40dd9",
@@ -5922,6 +5897,31 @@
       "versionInfo": "4.0.0"
     },
     {
+      "SPDXID": "SPDXRef-Package-npm-097e880f04bb20ec",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "899c8a1bdebf2703f3d4de79be3d887b6bd76e1bb8e34cdf51f26f4b012a11b78b96e93b3676a97c6a9aecb1f498eb270f14c5f39331f3f77247a1dfa9c6e66d"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/hashery@1.5.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "hashery",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.5.1"
+    },
+    {
       "SPDXID": "SPDXRef-Package-npm-558767afa5c975ca",
       "checksums": [
         {
@@ -5972,6 +5972,56 @@
       "versionInfo": "0.25.1"
     },
     {
+      "SPDXID": "SPDXRef-Package-npm-0ea11b1cb73432c4",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "32f1bf725b000ead463ccd8a1a8da7c9f6965729fd9da3e25eba887b88d88d735942ddb7f245b2386aecc9cfc3991010f917bac9ea3ac97ff2a0d086e4a00456"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/hookified@1.15.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "hookified",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.15.1"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-db0c1375a358e240",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "a7f2e017344de457a80f70cb4ba6e451aa5ec9ee84e1223ac89b3a29eb4435dd7c4be141b61a98ab66a62545a9b79cf4110c301de9a27636393aa24610a9b9b8"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/hookified/-/hookified-2.2.0.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/hookified@2.2.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "hookified",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "2.2.0"
+    },
+    {
       "SPDXID": "SPDXRef-Package-npm-d22de598fbe4360f",
       "checksums": [
         {
@@ -5995,31 +6045,6 @@
       "name": "html-encoding-sniffer",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "4.0.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-e543585ab5b8fe08",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "1f688cb5dd08e0cb7979889aa517480e3a7e5f37a55d0d2d144e094bb605c057af5d73263a9f66c8dad4bc28340fac2cf22aa444f05f28781bc228354a694b7e"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/html-escaper/-/html-escaper-2.0.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/html-escaper@2.0.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "html-escaper",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-32371954ab32e719",
@@ -6297,20 +6322,20 @@
       "versionInfo": "5.3.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-2ccf7d0efb2131a0",
+      "SPDXID": "SPDXRef-Package-npm-7f0cf18a4c077921",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "04083a42413c5be4ee40baebc34520afb1de81776e46eba3f3fb62da448e73e8f3d5d9b1f3f58d723afa5c69eae58a435b1170c1a6afa83d3e8c850e29e953b3"
+          "checksumValue": "e7637e6381d130e2666cb9abf83a8ee22491cb207b379da09bb3d6093ea1d29f7bf3ea0a6ea1c207b808248c19bc152c8e549d59bac116a51298814d64ca67d0"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/ignore/-/ignore-7.0.6.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ignore/-/ignore-7.0.16.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/ignore@7.0.6",
+          "referenceLocator": "pkg:npm/ignore@7.0.16",
           "referenceType": "purl"
         }
       ],
@@ -6319,7 +6344,7 @@
       "licenseDeclared": "MIT",
       "name": "ignore",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "7.0.6"
+      "versionInfo": "7.0.16"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-8334d5e1c6a89c0e",
@@ -6497,106 +6522,6 @@
       "versionInfo": "2.0.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-0cc327d26bafc76d",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "3bc769b05fabd1657ff0c35129f9e6aed09686e2a3c6bab6c3e8e9cc12f95192938b62de5569d63a6591c4595eb0938d99cfb02c01af29064439a9e4a342c54e"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/istanbul-lib-coverage/-/istanbul-lib-coverage-3.2.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/istanbul-lib-coverage@3.2.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BSD-3-Clause",
-      "name": "istanbul-lib-coverage",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.2"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-7081ed19989cbb73",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "1827c4d66b6c1c63842c253c7bf67b616ce99b26ebc7ff9d4937cbaef63ca9199a63acd74ca5a7e964088da005c34ebd89c9ba19530d920bb437323888f65437"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/istanbul-lib-report/-/istanbul-lib-report-3.0.1.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/istanbul-lib-report@3.0.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BSD-3-Clause",
-      "name": "istanbul-lib-report",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.0.1"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-24832d8e06fa4aea",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "ca0d9df849b82a2cd90b99e25a141a2289a07f95a52f8bce3a3679c460a617c4a73c4fe60d659782f444c5d7290a087d94b4516b5fdf498a76ca699b275a48f8"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/istanbul-lib-source-maps/-/istanbul-lib-source-maps-5.0.6.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/istanbul-lib-source-maps@5.0.6",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BSD-3-Clause",
-      "name": "istanbul-lib-source-maps",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "5.0.6"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-86f5350623dd2089",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "1c6616592fde86a4d5df1375d22db7b643e4a47e3a30b08830534269a28d6af0174c5d5192ac5ac043ed9e39c667a5ca4889c12a488e03904a4be699898dc0bc"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/istanbul-reports/-/istanbul-reports-3.2.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/istanbul-reports@3.2.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BSD-3-Clause",
-      "name": "istanbul-reports",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.0"
-    },
-    {
       "SPDXID": "SPDXRef-Package-pypi-019c43ad03e78d3d",
       "checksums": [
         {
@@ -6622,20 +6547,45 @@
       "versionInfo": "3.1.6"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-18679be43431c304",
+      "SPDXID": "SPDXRef-Package-pypi-eceebfbb15cac8d6",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "472c87d80f36026ae83c6ddd0f1d05d4e510134ed462851fd5f754c8c3cbb88d"
+        }
+      ],
+      "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://files.pythonhosted.org/packages/d3/59/322338183ecda247fb5d1763a6cbe46eff7222eaeebafd9fa65d4bf5cb11/jmespath-1.1.0.tar.gz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:pypi/jmespath@1.1.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "jmespath",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "1.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-bd16b24d890fec86",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "94cfd40734267c9468f400576cf59e9a2bdd096f15d86f051da1ddca941a232e76dec9d48e88345bbd5ac965d38e247e8b178cc951cdd977299d377f9623e0fd"
+          "checksumValue": "5ccb7eba1fb212ceacac5bc46ffa447b820cbdbb685d574dc45ee564553e23db1d588eb8d4bf7b2fe81740c4c69b5c774633d4562ccd5631ee79c957af453bb3"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/js-tokens@10.0.0",
+          "referenceLocator": "pkg:npm/js-tokens@10.0.1",
           "referenceType": "purl"
         }
       ],
@@ -6644,7 +6594,7 @@
       "licenseDeclared": "MIT",
       "name": "js-tokens",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "10.0.0"
+      "versionInfo": "10.0.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-ef388103c3005ca3",
@@ -6670,31 +6620,6 @@
       "name": "js-tokens",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "4.0.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-7e275048ff0faf54",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "9b16bd13d21314eb746da9f78fa2f93298f07a01b3ea505098cd4826459e05919c331b68e74f9e59d8c2ff9db10db4b6bf2d24eef20c2b415edb07cbf4e412a5"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/js-tokens/-/js-tokens-9.0.1.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/js-tokens@9.0.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "js-tokens",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "9.0.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-9fafe08d03997676",
@@ -6745,31 +6670,6 @@
       "name": "jsesc",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "3.1.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-bcc3d550ee8bb15b",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "e1b57905f4769aa7d04c99be579b4f3dd7fe669ba1888bd3b8007983c91cad7399a534ff430c15456072c17d68cebea512e3dd6c7c70689966f46ea6236b1f49"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/json-buffer/-/json-buffer-3.0.1.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/json-buffer@3.0.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "json-buffer",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.0.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-81d461261d234181",
@@ -6847,20 +6747,20 @@
       "versionInfo": "2.2.3"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-5bad418a832060eb",
+      "SPDXID": "SPDXRef-Package-npm-56fd0874e386a046",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "a3154790747f1097f608d5e75b144b5ba9a0ec9c82094706d03b441a62f672d528d4f3538a7d4f52297eafffb8af93295600bf7e7d648ecc7b9a34ae8caa88a7"
+          "checksumValue": "0980c3dd23adb07b725de10e458471daa06da432458d14c65d4b66344306cb360e2a3d53137b7271d961a3b900d547f1f4e616673839d901411802d38abcc34b"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/keyv/-/keyv-4.5.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/keyv@4.5.4",
+          "referenceLocator": "pkg:npm/keyv@5.6.0",
           "referenceType": "purl"
         }
       ],
@@ -6869,7 +6769,7 @@
       "licenseDeclared": "MIT",
       "name": "keyv",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.5.4"
+      "versionInfo": "5.6.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-a523304a2cc0b675",
@@ -7047,31 +6947,6 @@
       "versionInfo": "1.4.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-a387cf3fc3df6124",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "09dceaa3044909e2d4ef66c7bd6ab04410652dc304b48bc6ae5bde7fbe24327576028952f58f3152fd48d14fcc34058c84194a228cae120a09d2dfdb6f01db2d"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/loupe@3.2.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "loupe",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.1"
-    },
-    {
       "SPDXID": "SPDXRef-Package-npm-2c7fc16e91bea42d",
       "checksums": [
         {
@@ -7095,31 +6970,6 @@
       "name": "lru-cache",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "10.4.3"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-dbb24e991ab11fc5",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "e297ccd457f4c79d28d2d4306f9b9cc3f4733720f4fd824c13a215712b5a959b8c5b176ddec47786e4ad4edc73e0f526bd97d182ebc37a36acbd0da489f475d6"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/lru-cache@11.5.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BlueOak-1.0.0",
-      "name": "lru-cache",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "11.5.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-5eb6b4f22a7820bc",
@@ -7197,20 +7047,20 @@
       "versionInfo": "1.5.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-a9b96b87556c15f4",
+      "SPDXID": "SPDXRef-Package-npm-663399fac013d208",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "bddd85e1853211728670b1e8abe4c4c828f1b9e49e1e7171cb28cda7cd328345d5e2f5219c37abfe5bef96a33f6ab0796d740de4adbfde88a7c82472c7c4f609"
+          "checksumValue": "a0b2c2dbe62f4147c06bebf1a2e7c4ff273589c6fceccf625c846a02847fd84844ffc71bdd217ff868b4736072d41fb9573d9edaf42d52f1e2bb5fbadd99e1fb"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz",
+      "downloadLocation": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/magic-string@0.30.21",
+          "referenceLocator": "pkg:npm/magic-string@1.4.5",
           "referenceType": "purl"
         }
       ],
@@ -7219,23 +7069,23 @@
       "licenseDeclared": "MIT",
       "name": "magic-string",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.30.21"
+      "versionInfo": "1.4.5"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-c43e4447cfdbc965",
+      "SPDXID": "SPDXRef-Package-npm-8b4bdd8713ecffc6",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2f45a1b6d0e5fb604eb326ef10e2caedf5b7500d0e434210d9de99976c7f6babd546cddb018d0408e4871de2f98c3f926cea4e094122d32d43807127f509f501"
+          "checksumValue": "52271d5cdf3343724797156afb6f1a7cc5cfaf5cfb58d63afbb1099f34dd41691302530b1797cd0822b1247050c0668d191d75e7cd44890990cf1ef7f8cbeccc"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/magicast/-/magicast-0.3.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/magicast/-/magicast-0.5.5.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/magicast@0.3.5",
+          "referenceLocator": "pkg:npm/magicast@0.5.5",
           "referenceType": "purl"
         }
       ],
@@ -7244,32 +7094,7 @@
       "licenseDeclared": "MIT",
       "name": "magicast",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.3.5"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-259a4e58d51796c5",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "8577544d960854eb75131fff8c0422fb04d9669529c018ffd10b0ecea7a06f7ac630c78989212ee712c79d87c1ad1578447dbe38248e3bde48b3fef1d562786f"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/make-dir/-/make-dir-4.0.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/make-dir@4.0.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "make-dir",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.0.0"
+      "versionInfo": "0.5.5"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-88f45787453b9d66",
@@ -7372,20 +7197,20 @@
       "versionInfo": "1.0.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-b37949ecb59030a5",
+      "SPDXID": "SPDXRef-Package-npm-2bc8172bc2c430cd",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "3142e454b7ca1980c561e8cfd3b40ebab0cb2d0a5c8e4ec5c3eee35d2d91d9ccd1433479eb21d1bde5393432443af887fa111364a4a4224e5cf93db71a315432"
+          "checksumValue": "2821647f28ea7ab3654acb6396120635720a64603fe8ee15e1196167e0ecafadb548f3f0d26ce5ca913d0fd64ea0f89579f1c80fe8fbfd7b8c325a9f0ff17ad1"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/minimatch@10.2.5",
+          "referenceLocator": "pkg:npm/minimatch@11.0.9",
           "referenceType": "purl"
         }
       ],
@@ -7394,32 +7219,7 @@
       "licenseDeclared": "BlueOak-1.0.0",
       "name": "minimatch",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "10.2.5"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-743facdc57c71d9c",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "b44047a839c8a0cff5ad7304d738246bd83a43695ca029311cbb9cece0c9e41c5b3f977873667970682d5c092ee7ddb4d02c7b762b874ce61f4810fc9fa9a6f0"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/minipass@7.1.3",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BlueOak-1.0.0",
-      "name": "minipass",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "7.1.3"
+      "versionInfo": "11.0.9"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-fdc4a651cbdaf46a",
@@ -7447,20 +7247,20 @@
       "versionInfo": "2.1.3"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-0926b02e9cb0c32d",
+      "SPDXID": "SPDXRef-Package-pypi-007d6ad5eeb07724",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "04c721c2c7448767e9e3f2520a475663d8ee0f09c31890f6d2bd70fd636a9647"
+          "checksumValue": "475c44e12f2a5de766a8448783f149c9b33f3f49b88953c6cd739a77d93c732c"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/31/f9/c0a1c127f9049db9155afc316952ea571720dd01833ff5e4d7e8e6352dbb/msgpack-1.2.1.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/cc/52/1ec7ead2c7528bf3d1db73e886fa4df10f9e6f0eb7854a448b7090cfcef7/msgpack-1.2.4.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/msgpack@1.2.1",
+          "referenceLocator": "pkg:pypi/msgpack@1.2.4",
           "referenceType": "purl"
         }
       ],
@@ -7469,7 +7269,7 @@
       "licenseDeclared": "Apache-2.0",
       "name": "msgpack",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "1.2.1"
+      "versionInfo": "1.2.4"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-b28b4220fab723c5",
@@ -7670,6 +7470,31 @@
       "name": "nwsapi",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "2.2.24"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-fc55cc7844eab393",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "e6fbc1e7e5bb78fbfea77baac62f91716d570332d6d3f871b77ff85f82dce2a1ee7733a1981881c0e63a0d1a1be169da9c0106bcd70b8c5f8a34eb9fad4a0443"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/obug/-/obug-3.0.0.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/obug@3.0.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "obug",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "3.0.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-1152eab0b1ee8587",
@@ -7941,56 +7766,6 @@
       "versionInfo": "3.1.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-c0033f15e7619dec",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "dcefe2555b0900fb0e9e9c1621e0fe77acffecf9aa029c9078f52d0a77636ad8fff48e4bca51efb79aa5b856814f7239877af57a37d1d39e9cf850aff8d9cd5e"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/path-scurry@2.0.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "BlueOak-1.0.0",
-      "name": "path-scurry",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.2"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-ef084758b21f836e",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "5948c6700a8fd6041a72841ef8e049b0503b2dde03c97b9422367971cef970b1ef27b76d36c4ee8298712000f0b294be02b68051e3c22ab495b4f2c58ff17cf3"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/pathe@2.0.3",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "pathe",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.3"
-    },
-    {
       "SPDXID": "SPDXRef-Package-pypi-b5722d15266a90aa",
       "checksums": [
         {
@@ -8014,31 +7789,6 @@
       "name": "pathspec",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "1.1.1"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-b996669c40555909",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "fff9ec8660f9e5ce3a16e170dbac55ff1140681e4717d5dd6a9ec7241067aca74077afc6c4305a340d7cef43bbf7ef6e7a0eb57192d255cf8e68595f98e6d855"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/pathval/-/pathval-2.0.1.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/pathval@2.0.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "pathval",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-e5551111ed2dff05",
@@ -8066,20 +7816,20 @@
       "versionInfo": "1.1.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-bea9293c82e22c09",
+      "SPDXID": "SPDXRef-Package-npm-3660a390a441614b",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "46fc3072bb8d8c8d67713e7145a91ec92f4b7fc95c22dbf7e0a0fe6a27fe547f6476e0327d8062a46875db6ef8c6d7a720f675d7dfd1f4175305af200304a1d0"
+          "checksumValue": "a9c26ef3c436216a89b030f9dbd24a31dc069bf76f2275b81ef427470887f49b62849bf318eb1c0ed1c4df1d6904a794393cac43c91598b9c9da426eef285c18"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/picomatch@4.0.5",
+          "referenceLocator": "pkg:npm/picomatch@4.0.7",
           "referenceType": "purl"
         }
       ],
@@ -8088,23 +7838,23 @@
       "licenseDeclared": "MIT",
       "name": "picomatch",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.0.5"
+      "versionInfo": "4.0.7"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-f5a84c07c344daa0",
+      "SPDXID": "SPDXRef-Package-pypi-1dd57ba7fce50e74",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce"
+          "checksumValue": "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/1c/3d/bb7fca845737cf9d7dbde16ed1843984665ff2e0a518f5db43e77ec540b9/pillow-12.3.0.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/pillow@12.3.0",
+          "referenceLocator": "pkg:pypi/pillow@13.0.0",
           "referenceType": "purl"
         }
       ],
@@ -8113,7 +7863,7 @@
       "licenseDeclared": "MIT-CMU",
       "name": "pillow",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "12.3.0"
+      "versionInfo": "13.0.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-007489ce07a69dc3",
@@ -8735,20 +8485,20 @@
       "versionInfo": "3.3.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-7a4340c9a73676db",
+      "SPDXID": "SPDXRef-Package-pypi-224748587f9a1a20",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "595647f6191de6f402cfde1d0c455d6cbccbd509aac32b34783009c032de5d6e"
+          "checksumValue": "c8817e3f888d47a087872ded69812c1ef30cacb871d6e053e0c00bbaf0bc2163"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/44/66/54212e75406afd9f3e933d0dda23072f6aecc55c5a273077dc2e0b028b23/pypdf-6.16.2.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/1e/e1/ec8f4d155c997c45917153a5521e60d6ee6389d68abdcbc8e44e564caffc/pypdf-6.21.4.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/pypdf@6.16.2",
+          "referenceLocator": "pkg:pypi/pypdf@6.21.4",
           "referenceType": "purl"
         }
       ],
@@ -8757,7 +8507,7 @@
       "licenseDeclared": "BSD-3-Clause",
       "name": "pypdf",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "6.16.2"
+      "versionInfo": "6.21.4"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-65e8b7d600d4735d",
@@ -9033,6 +8783,31 @@
       "name": "pyyaml",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "6.0.3"
+    },
+    {
+      "SPDXID": "SPDXRef-Package-npm-7e7137600772575f",
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "f8ec328208bd2314f578f28669f708f3bb9b4a6c6897ab26c09f910070d0971f7ef5c3f01560e22851423ee5a1afd8a09e51a967dbc340bc3aecde1d71354510"
+        }
+      ],
+      "comment": "Development dependency resolved by frontend/package-lock.json.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:npm/qified@0.10.1",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "name": "qified",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "0.10.1"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-412776728f81e5e9",
@@ -9329,6 +9104,31 @@
       "versionInfo": "0.16.0"
     },
     {
+      "SPDXID": "SPDXRef-Package-pypi-c9f92430badd840d",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8326acc3d056d7f7b8a37110c7d2aea41f67e83f6ae79cd3b5fbcca34c726406"
+        }
+      ],
+      "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "https://files.pythonhosted.org/packages/49/c5/0a5ce655109cb96b8dfad36908a4e108d15f5dc2eff8fbc3146c4312e704/s3transfer-0.19.3.tar.gz",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:pypi/s3transfer@0.19.3",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "Apache-2.0",
+      "name": "s3transfer",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "0.19.3"
+    },
+    {
       "SPDXID": "SPDXRef-Package-npm-2e37d470e5bf733f",
       "checksums": [
         {
@@ -9429,20 +9229,20 @@
       "versionInfo": "6.3.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-6c55f8af9dc74261",
+      "SPDXID": "SPDXRef-Package-npm-a96e3221555d60ec",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0"
+          "checksumValue": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+      "downloadLocation": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/semver@7.8.5",
+          "referenceLocator": "pkg:npm/semver@7.8.6",
           "referenceType": "purl"
         }
       ],
@@ -9451,32 +9251,7 @@
       "licenseDeclared": "ISC",
       "name": "semver",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "7.8.5"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-f5a9666ea4ee8cc0",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "63bfca0ec6fc2e3a28669c1aa86cae94ee8342592c8029dc7211c693eb19218e1206f52870c044147e54af57c8e1d57e26f974c3a723bee71a222e34a6e462a0"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/semver@7.8.5",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "ISC",
-      "name": "semver",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "7.8.5"
+      "versionInfo": "7.8.6"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-20157f5bc3aa223f",
@@ -9554,31 +9329,6 @@
       "versionInfo": "3.0.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-b589c8e8e253deb6",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "c9bc7458ed7ff1b4812c459766f11dee0316dd29f7245956dd3bd7d674446c32d135035a78d37c58ad26781c0f74068e23b4ed4514499ff12cd7386bac21eeee"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/siginfo/-/siginfo-2.0.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/siginfo@2.0.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "ISC",
-      "name": "siginfo",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.0"
-    },
-    {
       "SPDXID": "SPDXRef-Package-pypi-3fa1c98e2ed4dbea",
       "checksums": [
         {
@@ -9629,20 +9379,20 @@
       "versionInfo": "2.4.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-23c68d1b087d2887",
+      "SPDXID": "SPDXRef-Package-npm-2709227b711f76cc",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "51758c2a12cec1529bef6f0852d40f5f17d853ebac7726ed52b2bff2e184f0240cbeb84ea70bf30c1c23d108522fb31073bbc8b084811bc550f3e203431a5f40"
+          "checksumValue": "2868fff18e37c77e5a6550edb7e27898ad61a0b18750b3187d290e0c93508cd0c2de85b53ea3e8c4cc28d292d4b1633f5041b338dfcdc5e1f2c047cd5cd3f757"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/source-map-js@1.2.1",
+          "referenceLocator": "pkg:npm/source-map-js@1.2.2",
           "referenceType": "purl"
         }
       ],
@@ -9651,7 +9401,7 @@
       "licenseDeclared": "BSD-3-Clause",
       "name": "source-map-js",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "1.2.1"
+      "versionInfo": "1.2.2"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-749efad88c74d721",
@@ -9679,31 +9429,6 @@
       "versionInfo": "2.0.51"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-6926624d892b99c5",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "d573091397d0a358c61fa63fede6e7c0f3811242049d3e10177d9de51d7e557757bde334201309b7ccdf6b15f53f7421570ad87bee7bebe8e400db524b69816f"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/stackback/-/stackback-0.0.2.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/stackback@0.0.2",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "stackback",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.0.2"
-    },
-    {
       "SPDXID": "SPDXRef-Package-pypi-8380d550ccfbc192",
       "checksums": [
         {
@@ -9729,20 +9454,20 @@
       "versionInfo": "1.3.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-67d51b2e846a9c76",
+      "SPDXID": "SPDXRef-Package-npm-c3a6dbe7c85df6e8",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "e464b5d8574e64d9623399803b115183b22bd295b3f0c769626e8063a54f906a5b03b67399bccd701250d063efbf25a0718ed00210a07fd532f3d234ddf68b92"
+          "checksumValue": "3ad53f1204359089b92b0a90a410ba644317ad946e8b5d70f3381f4d6a7c71d3bd07c39a3ec6c0f1b4c73b63fe1cda3556551318c541c0f87276eea9a1e5e26a"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/std-env/-/std-env-3.10.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/std-env@3.10.0",
+          "referenceLocator": "pkg:npm/std-env@4.3.0",
           "referenceType": "purl"
         }
       ],
@@ -9751,7 +9476,7 @@
       "licenseDeclared": "MIT",
       "name": "std-env",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.10.0"
+      "versionInfo": "4.3.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-6f56763ffc2db4e4",
@@ -9777,31 +9502,6 @@
       "name": "strip-indent",
       "primaryPackagePurpose": "LIBRARY",
       "versionInfo": "3.0.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-7384cf6cf9361ecf",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "f2bde690833fdbe3e98c7a0eb62016f118378c92c7695ef13f01be6111abbfa14fd30c24feda13a404f1598396d0129d5b097cd954f6b45622e4395139ad0cc6"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/strip-literal/-/strip-literal-3.1.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/strip-literal@3.1.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "strip-literal",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.1.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-c5a2b2aead8a2840",
@@ -9854,45 +9554,20 @@
       "versionInfo": "3.2.4"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-ecb9572a528f58cc",
+      "SPDXID": "SPDXRef-Package-npm-f092e00a0aae88f2",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "64e7dfb0dad762082f535983187939e08f7aaf6e8ff12c8c8cee6c94c29273bf885a6b41fcc40a9c40b67cfe758a6077fe94fa60ae5c4f913c7fe0ddf4a77239"
+          "checksumValue": "6fff0644c76763872a91f08bc9a1694c622fd6ac1f8b7a13d2659a7a9c13fbee99fd9ad87a135f659d890ca54b28684da04912dc8201d442ed093d174b90ed38"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/test-exclude/-/test-exclude-8.0.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/test-exclude@8.0.0",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "ISC",
-      "name": "test-exclude",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.0.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-24c0672c079db31e",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "d3e0d4bea58c55a94b9a16ba96be240fc88030ad47cd5d3f68a9c2b566fdbfdeb8d539cffcc15becf7366f1a314234d7004aebc9756050e7efd98a8d965a867a"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/tinybench/-/tinybench-2.9.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/tinybench@2.9.0",
+          "referenceLocator": "pkg:npm/tinybench@6.2.5",
           "referenceType": "purl"
         }
       ],
@@ -9901,23 +9576,23 @@
       "licenseDeclared": "MIT",
       "name": "tinybench",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.9.0"
+      "versionInfo": "6.2.5"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-51e2015c66854056",
+      "SPDXID": "SPDXRef-Package-npm-7f0617a982b3f430",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "290411f7237b479f8e4b068ad174288f6da9c07a1396062a994b1c3d8a249cea160967e3ff9fc00533118baf45aca5397df3d587941c16292958923f3f5a1c1c"
+          "checksumValue": "3d5ea521c250879eda15e243c31d7a24d1e6805461e7182ecda965ac35b5a9ef2702085882be4c2b3d8ae64ef013257fca06617672003fcf876526ab1cf042b2"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/tinyexec/-/tinyexec-0.3.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.4.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/tinyexec@0.3.2",
+          "referenceLocator": "pkg:npm/tinyexec@1.4.0",
           "referenceType": "purl"
         }
       ],
@@ -9926,7 +9601,7 @@
       "licenseDeclared": "MIT",
       "name": "tinyexec",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "0.3.2"
+      "versionInfo": "1.4.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-15622c0d83abf322",
@@ -9954,45 +9629,20 @@
       "versionInfo": "0.2.17"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-eff2af6fc5bfd71c",
+      "SPDXID": "SPDXRef-Package-npm-09eaccb7ba0df8b0",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "65b6bcdacf3b205abd03d5e68e25f9b9903f011583ac1d3738796af95c357d276dd08fb8fcabadc32f013f863fcbf68e44ca3ad45434bc86f98f8e2f4a8e4f92"
+          "checksumValue": "2e03b70fdc99263029522b947e5f62140c2bb5a5f8fa5a24df0248aadb46a0a08795652a1ea6d0a67c427fcd8bf058e02ac878886a3bf21a89c202fc17a4e8d8"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/tinypool/-/tinypool-1.1.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/tinypool@1.1.1",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "tinypool",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "1.1.1"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-1fea1dea8ffe2ff1",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "a29e27b13478ed1ea9d2f314528625fdafa58cb155b657da5e42d09aa7cb475a8799ad61ff2b189388445d9f3cd1b7f6098813b24bd36bf7b5f7a55de5d0d05f"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-2.0.0.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/tinyrainbow@2.0.0",
+          "referenceLocator": "pkg:npm/tinyrainbow@3.2.0",
           "referenceType": "purl"
         }
       ],
@@ -10001,32 +9651,7 @@
       "licenseDeclared": "MIT",
       "name": "tinyrainbow",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.0.0"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-cec93b5c7ce2f00a",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "6b397eb74cfba70ff3f79f06cbdb2f393bb3a8893ac6af8d4a1789ce7e4c316b564c5cb021a720db0525cca146b6dddcb61c74af64b130ad32cc9391d08112ed"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/tinyspy/-/tinyspy-4.0.4.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/tinyspy@4.0.4",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "tinyspy",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.0.4"
+      "versionInfo": "3.2.0"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-2bad9354882e47f7",
@@ -10304,20 +9929,20 @@
       "versionInfo": "5.9.3"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-27a8e898f6038a56",
+      "SPDXID": "SPDXRef-Package-npm-82dc1a9173b17b4a",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "fe082b1c0c328c4343bacbf2c5bbaac400b67539d983f67c17e7e042d608cfe2fa9fff477d294465c14657f36c30d6ba0a41a4d315235001700b4bc739f96f20"
+          "checksumValue": "3ac59096c79db756696577d964c34ade6e12a1038d145732e21fee4739ec09e45f56e122737821e0a194b36a49279a34263d09afb91e50740637536cf5a0f0ed"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.65.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.74.0.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/typescript-eslint@8.65.0",
+          "referenceLocator": "pkg:npm/typescript-eslint@8.74.0",
           "referenceType": "purl"
         }
       ],
@@ -10326,7 +9951,7 @@
       "licenseDeclared": "MIT",
       "name": "typescript-eslint",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.65.0"
+      "versionInfo": "8.74.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-06af3decca62f6e9",
@@ -10504,20 +10129,20 @@
       "versionInfo": "4.4.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-pypi-0eeccd8382680faf",
+      "SPDXID": "SPDXRef-Package-pypi-1a74c6dfd115be2c",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "231e0ec3b63ceb14667c67be60f2f2c40a518cb38b03af60abc813da26505f4c"
+          "checksumValue": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
         }
       ],
       "comment": "Resolved by backend/uv.lock; transitive license metadata requires release review.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://files.pythonhosted.org/packages/53/0c/06f8b233b8fd13b9e5ee11424ef85419ba0d8ba0b3138bf360be2ff56953/urllib3-2.7.0.tar.gz",
+      "downloadLocation": "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/urllib3@2.7.0",
+          "referenceLocator": "pkg:pypi/urllib3@2.8.0",
           "referenceType": "purl"
         }
       ],
@@ -10526,7 +10151,7 @@
       "licenseDeclared": "MIT",
       "name": "urllib3",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.7.0"
+      "versionInfo": "2.8.0"
     },
     {
       "SPDXID": "SPDXRef-Package-pypi-9b1a0ba428712dfa",
@@ -10604,20 +10229,20 @@
       "versionInfo": "5.1.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-6d28964cc643bb77",
+      "SPDXID": "SPDXRef-Package-npm-05a63dc0f7433b30",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "3532a57108e500aecc950a326fa2e06aa1dcf2cb28fe9572509616330b378e0db5b93270fcb75da8814f70fa8fe8fce981b21c672288f39b051381c1ad00c0f0"
+          "checksumValue": "46db2b680c041baf2274e03a8943a82293a57122913a77fcd79688abda874d2ac33692e806b05ad76b2ec9f70477caa7d31c0e5502356219b519b9938c5eb4d0"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/vite/-/vite-6.4.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/vite/-/vite-6.4.6.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/vite@6.4.3",
+          "referenceLocator": "pkg:npm/vite@6.4.6",
           "referenceType": "purl"
         }
       ],
@@ -10626,48 +10251,23 @@
       "licenseDeclared": "MIT",
       "name": "vite",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "6.4.3"
+      "versionInfo": "6.4.6"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-873c322448bc063b",
+      "SPDXID": "SPDXRef-Package-npm-b7c1899776913be4",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "11b2922a1f9b875135205c5e3b4a60d67e1dbe8393b7450389731dfea9fefabf7cfa33ced71b498a5bd795d7ae43c822201e489298c280c95e1cc344b061faa6"
+          "checksumValue": "b6b566cd414e4ab68265c237b9920c0f916a061e1ab45902fd7b893ff214eeab7241acb4142b3721afb4422436249c06c961bfc6b701a0935e976f8eee4119d2"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/vite-node/-/vite-node-3.2.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/vitest/-/vitest-5.1.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/vite-node@3.2.4",
-          "referenceType": "purl"
-        }
-      ],
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "MIT",
-      "name": "vite-node",
-      "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.4"
-    },
-    {
-      "SPDXID": "SPDXRef-Package-npm-6812b8c0582f0a65",
-      "checksums": [
-        {
-          "algorithm": "SHA512",
-          "checksumValue": "2abc4827ad8577cf607f2b11e16a2d960640062cf676a14f82a1b35fbb3e0b0b2a2c5a26447efbefb65cace0faf9654087b9213d03f8d40f8129ba5c245add12"
-        }
-      ],
-      "comment": "Development dependency resolved by frontend/package-lock.json.",
-      "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/vitest/-/vitest-3.2.7.tgz",
-      "externalRefs": [
-        {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/vitest@3.2.7",
+          "referenceLocator": "pkg:npm/vitest@5.1.1",
           "referenceType": "purl"
         }
       ],
@@ -10676,7 +10276,7 @@
       "licenseDeclared": "MIT",
       "name": "vitest",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "3.2.7"
+      "versionInfo": "5.1.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-4db4d29efe661366",
@@ -10904,20 +10504,20 @@
       "versionInfo": "2.0.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-31f8bcbf0a8107b4",
+      "SPDXID": "SPDXRef-Package-npm-d4b89b69a8d8f386",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "854ae669605d543731bd8aa7ca1d3dcee9cacd13968db65388dcbc741123912ede8440d089b5c9ed7be59ad6f0b9372552223237e0b25d00f8566928f1f366f3"
+          "checksumValue": "4dbd85521078bd4b064257d2aae40b62402992e3c01505c6173c562871ee995cf674af97d51526fc79c80f8f937c819827591373039a0a4fdbb9808426be988d"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-2.3.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/why-is-node-running@2.3.0",
+          "referenceLocator": "pkg:npm/why-is-node-running@3.2.1",
           "referenceType": "purl"
         }
       ],
@@ -10926,7 +10526,7 @@
       "licenseDeclared": "MIT",
       "name": "why-is-node-running",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "2.3.0"
+      "versionInfo": "3.2.1"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-dd033d66cd8eee88",
@@ -11079,20 +10679,20 @@
       "versionInfo": "0.1.0"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-a0a0bbdf216ddbc7",
+      "SPDXID": "SPDXRef-Package-npm-7afcdc3f38b09ddb",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "cad10d163209165d94c1882575eda37215b61f09b818914b0e249759d4eb25004837d15cca9ee7e0387124489634024c575fc1a967d6fe4920ef55037072724d"
+          "checksumValue": "83c5b60f6914e9af2e9ed734e777d7d6e5412b333bcaa0315bfdf3c24f37fba472176f9228eb95f9cd30043854c335753da19aa66647fab99c5333dffb7086c2"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/zod/-/zod-4.4.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/zod@4.4.3",
+          "referenceLocator": "pkg:npm/zod@4.6.7",
           "referenceType": "purl"
         }
       ],
@@ -11101,7 +10701,7 @@
       "licenseDeclared": "MIT",
       "name": "zod",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "4.4.3"
+      "versionInfo": "4.6.7"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-59b7af83d857e4dc",
@@ -11162,11 +10762,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-39d35dad8affed51",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-83a310688f1420e2",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11282,6 +10877,16 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-427ece29df631c61",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-11c69effe0eadadd",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-6a992e7570a79b10",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11451,7 +11056,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-30b1dcd64f4f161e",
+      "relatedSpdxElement": "SPDXRef-Package-npm-b15ce0250e29702e",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11476,7 +11081,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-422d4bf8e0631172",
+      "relatedSpdxElement": "SPDXRef-Package-npm-bdb50accd7a3cf9f",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11506,7 +11111,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-9b359a5ae832df14",
+      "relatedSpdxElement": "SPDXRef-Package-npm-22c1cba80743b418",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11526,12 +11131,22 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-dc639c066f9a6db5",
+      "relatedSpdxElement": "SPDXRef-Package-npm-eb7f20bd603eac96",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-090960f42edb7c7e",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-70039fdcc2a898b5",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-5d9ed442cd68df0c",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11756,52 +11371,52 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-a4a8ec29938f9596",
+      "relatedSpdxElement": "SPDXRef-Package-npm-bdf26138f8a07eb3",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-f212fc6499a2e528",
+      "relatedSpdxElement": "SPDXRef-Package-npm-05b8944d7440c1b8",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-1d937f329d2b7c9d",
+      "relatedSpdxElement": "SPDXRef-Package-npm-6e5cc85c1f7ac2c2",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-906aaf22bbbd809a",
+      "relatedSpdxElement": "SPDXRef-Package-npm-f3e65b03aadb494d",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-45f33d3b46655510",
+      "relatedSpdxElement": "SPDXRef-Package-npm-a17f57b5c044fc85",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-b5981eafef555243",
+      "relatedSpdxElement": "SPDXRef-Package-npm-459937cf16c5fcdc",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-35cda58e160278b1",
+      "relatedSpdxElement": "SPDXRef-Package-npm-6be4785d2e891683",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6adf9aea796f9606",
+      "relatedSpdxElement": "SPDXRef-Package-npm-0940400fb69f67cd",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6bf0433379e62dd8",
+      "relatedSpdxElement": "SPDXRef-Package-npm-642ab4784255f440",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-f86d7b11287ba7cd",
+      "relatedSpdxElement": "SPDXRef-Package-npm-706b14251ca0b55b",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11811,42 +11426,27 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-911d93298f9eb06f",
+      "relatedSpdxElement": "SPDXRef-Package-npm-f6828dd38f4177c0",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-5f03b65377a3436c",
+      "relatedSpdxElement": "SPDXRef-Package-npm-07c2e3a046aea0ae",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-a87d8720a42a453d",
+      "relatedSpdxElement": "SPDXRef-Package-npm-fbefe0dab4c5f8ae",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-9919803591ec7f2e",
+      "relatedSpdxElement": "SPDXRef-Package-npm-236ad6670c3fe390",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-b5b50d6d6fe112f1",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-971eff2aaebae717",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-22f9e756a696ec3a",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-96741572b00af9c8",
+      "relatedSpdxElement": "SPDXRef-Package-npm-e408497d6e0ca952",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11921,7 +11521,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-5700025c098d621d",
+      "relatedSpdxElement": "SPDXRef-Package-npm-e4ee878bf938987b",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11956,7 +11556,17 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-2819cce00077b305",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-d249a29ace22d0f4",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-pypi-d0f506bc11b6b648",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-abb18b76782314ff",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11966,7 +11576,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-9d2a7a666dfd899c",
+      "relatedSpdxElement": "SPDXRef-Package-npm-a3157716f9dcc511",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -11986,12 +11596,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-ba600c5d50e9c546",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-a3a78e2a00202d94",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-9e7310d700ed790b",
+      "relatedSpdxElement": "SPDXRef-Package-npm-1d4f82395af273f1",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12007,11 +11617,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-pypi-41809b2853c445e7",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-1ee78cab4d5cfe38",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12066,7 +11671,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-2a5a64f16af6c32b",
+      "relatedSpdxElement": "SPDXRef-Package-npm-67104658cbe428f8",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12102,11 +11707,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-7f30c895ac2bc597",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-330a293c756c684b",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12151,7 +11751,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-af9c15347b4191e3",
+      "relatedSpdxElement": "SPDXRef-Package-npm-9590debbd503b583",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12171,7 +11771,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-fe57a56030a2b6af",
+      "relatedSpdxElement": "SPDXRef-Package-npm-7e041d9b5cc04ab8",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12266,12 +11866,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-41f64bb7bbb65e10",
+      "relatedSpdxElement": "SPDXRef-Package-npm-bc14f8e8a56363c1",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-9d73712fa903fb42",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-240f059871bb1e7f",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12281,7 +11881,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-75997d37c395b5d9",
+      "relatedSpdxElement": "SPDXRef-Package-npm-3d2371269e2f14c5",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12291,7 +11891,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-29d19681456eb9e5",
+      "relatedSpdxElement": "SPDXRef-Package-npm-1ac05589e423f15e",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12307,11 +11907,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-4d5eb9654f71aceb",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-e37f40a21f559759",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12341,6 +11936,11 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
+      "relatedSpdxElement": "SPDXRef-Package-npm-097e880f04bb20ec",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
       "relatedSpdxElement": "SPDXRef-Package-npm-558767afa5c975ca",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
@@ -12351,12 +11951,17 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-d22de598fbe4360f",
+      "relatedSpdxElement": "SPDXRef-Package-npm-0ea11b1cb73432c4",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-e543585ab5b8fe08",
+      "relatedSpdxElement": "SPDXRef-Package-npm-db0c1375a358e240",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-d22de598fbe4360f",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12416,7 +12021,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-2ccf7d0efb2131a0",
+      "relatedSpdxElement": "SPDXRef-Package-npm-7f0cf18a4c077921",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12456,42 +12061,22 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-0cc327d26bafc76d",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-7081ed19989cbb73",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-24832d8e06fa4aea",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-86f5350623dd2089",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Package-pypi-019c43ad03e78d3d",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-18679be43431c304",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-eceebfbb15cac8d6",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-bd16b24d890fec86",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-ef388103c3005ca3",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-7e275048ff0faf54",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12502,11 +12087,6 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-9461dd5239184969",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-bcc3d550ee8bb15b",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12526,7 +12106,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-5bad418a832060eb",
+      "relatedSpdxElement": "SPDXRef-Package-npm-56fd0874e386a046",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12566,17 +12146,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-a387cf3fc3df6124",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Package-npm-2c7fc16e91bea42d",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-dbb24e991ab11fc5",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12596,17 +12166,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-a9b96b87556c15f4",
+      "relatedSpdxElement": "SPDXRef-Package-npm-663399fac013d208",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-c43e4447cfdbc965",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-259a4e58d51796c5",
+      "relatedSpdxElement": "SPDXRef-Package-npm-8b4bdd8713ecffc6",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12631,12 +12196,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-b37949ecb59030a5",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-743facdc57c71d9c",
+      "relatedSpdxElement": "SPDXRef-Package-npm-2bc8172bc2c430cd",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12646,7 +12206,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-0926b02e9cb0c32d",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-007d6ad5eeb07724",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12687,6 +12247,11 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-ed6be789e35c21aa",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-fc55cc7844eab393",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12746,22 +12311,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-c0033f15e7619dec",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-ef084758b21f836e",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Package-pypi-b5722d15266a90aa",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-b996669c40555909",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12771,12 +12321,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-bea9293c82e22c09",
+      "relatedSpdxElement": "SPDXRef-Package-npm-3660a390a441614b",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-f5a84c07c344daa0",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-1dd57ba7fce50e74",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12906,7 +12456,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-7a4340c9a73676db",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-224748587f9a1a20",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12962,6 +12512,11 @@
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-pypi-83473e1b59ad8040",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
+      "relatedSpdxElement": "SPDXRef-Package-npm-7e7137600772575f",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13026,6 +12581,11 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
+      "relatedSpdxElement": "SPDXRef-Package-pypi-c9f92430badd840d",
+      "relationshipType": "DEPENDS_ON",
+      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
+    },
+    {
       "relatedSpdxElement": "SPDXRef-Package-npm-2e37d470e5bf733f",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
@@ -13046,12 +12606,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6c55f8af9dc74261",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-f5a9666ea4ee8cc0",
+      "relatedSpdxElement": "SPDXRef-Package-npm-a96e3221555d60ec",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13071,11 +12626,6 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-b589c8e8e253deb6",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Package-pypi-3fa1c98e2ed4dbea",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
@@ -13086,7 +12636,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-23c68d1b087d2887",
+      "relatedSpdxElement": "SPDXRef-Package-npm-2709227b711f76cc",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13096,27 +12646,17 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6926624d892b99c5",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
       "relatedSpdxElement": "SPDXRef-Package-pypi-8380d550ccfbc192",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-67d51b2e846a9c76",
+      "relatedSpdxElement": "SPDXRef-Package-npm-c3a6dbe7c85df6e8",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
       "relatedSpdxElement": "SPDXRef-Package-npm-6f56763ffc2db4e4",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-7384cf6cf9361ecf",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13131,17 +12671,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-ecb9572a528f58cc",
+      "relatedSpdxElement": "SPDXRef-Package-npm-f092e00a0aae88f2",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-24c0672c079db31e",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-51e2015c66854056",
+      "relatedSpdxElement": "SPDXRef-Package-npm-7f0617a982b3f430",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13151,17 +12686,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-eff2af6fc5bfd71c",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-1fea1dea8ffe2ff1",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-cec93b5c7ce2f00a",
+      "relatedSpdxElement": "SPDXRef-Package-npm-09eaccb7ba0df8b0",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13221,7 +12746,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-27a8e898f6038a56",
+      "relatedSpdxElement": "SPDXRef-Package-npm-82dc1a9173b17b4a",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13261,7 +12786,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-pypi-0eeccd8382680faf",
+      "relatedSpdxElement": "SPDXRef-Package-pypi-1a74c6dfd115be2c",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13281,17 +12806,12 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6d28964cc643bb77",
+      "relatedSpdxElement": "SPDXRef-Package-npm-05a63dc0f7433b30",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-873c322448bc063b",
-      "relationshipType": "DEPENDS_ON",
-      "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
-    },
-    {
-      "relatedSpdxElement": "SPDXRef-Package-npm-6812b8c0582f0a65",
+      "relatedSpdxElement": "SPDXRef-Package-npm-b7c1899776913be4",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13341,7 +12861,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-31f8bcbf0a8107b4",
+      "relatedSpdxElement": "SPDXRef-Package-npm-d4b89b69a8d8f386",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -13376,7 +12896,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-a0a0bbdf216ddbc7",
+      "relatedSpdxElement": "SPDXRef-Package-npm-7afcdc3f38b09ddb",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },

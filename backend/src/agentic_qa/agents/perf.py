@@ -97,6 +97,6 @@ class PerfAgent(BaseAgent):
         return AgentResult(
             result=payload,
             confidence=confidence,
-            evidence=payload["evidence"],
+            evidence=[*evidence] or ["performance domain task evaluated"],
             metadata={"status": category},
         )

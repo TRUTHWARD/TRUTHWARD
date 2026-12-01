@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, TypeVar
 from uuid import UUID
 
 from sqlalchemy import select
@@ -83,10 +83,18 @@ CANDIDATE_RELATION_SOURCES = {
 }
 
 
+RelationRecord = (
+    RequirementItemTestPoint | TestPointTestCase | TestCaseExecutionTask
+    | ExecutionTaskEvidenceArtifact | EvidenceRawFinding | RawNormalizedFinding
+    | NormalizedFindingGateDecision | GateDecisionReplayExport
+)
+RecordT = TypeVar("RecordT", Finding, TestAsset, ExecutionTask, ExecutionArtifact, RawFindingRecord, GateDecision)
+
+
 @dataclass(frozen=True)
 class RelationSpec:
     table: str
-    model: type
+    model: type[RelationRecord]
     source_field: str
     target_field: str
     source_type: str
@@ -970,12 +978,12 @@ class TraceabilityService:
         self,
         table: str,
         *,
-        source_id: object,
-        target_id: object,
+        source_id: str | UUID,
+        target_id: str | UUID,
         scope_id: str,
         relation_type: str,
         source: TraceabilityRelationSource,
-        **extra_fields: object,
+        **extra_fields: Any,
     ) -> None:
         spec = RELATION_SPECS[table]
         existing = self.db.scalar(
@@ -1536,7 +1544,7 @@ class TraceabilityService:
         spec = RELATION_SPECS[table]
         relation_id = self._uuid_or_none(relation_snapshot["id"])
         relation = self.db.get(spec.model, relation_id) if relation_id else None
-        if relation is None:
+        if not isinstance(relation, RelationRecord):
             return ProofEdgeCurrentStatus.MISSING
         if relation.status in EFFECTIVE_RELATION_STATUSES:
             return ProofEdgeCurrentStatus(str(relation.status.value))
@@ -1709,7 +1717,7 @@ class TraceabilityService:
             )
         self.db.flush()
 
-    def _effective_relations(self, model: type, scope_id: str | None = None) -> list[Any]:
+    def _effective_relations(self, model: type[RelationRecord], scope_id: str | None = None) -> list[Any]:
         statement = select(model).where(model.status.in_(EFFECTIVE_RELATION_STATUSES))
         if scope_id is not None:
             statement = statement.where(model.scope_id == scope_id)
@@ -2005,7 +2013,7 @@ class TraceabilityService:
             ]
         return filtered
 
-    def _load_many(self, model: type, ids: set[Any]) -> list[Any]:
+    def _load_many(self, model: type[RecordT], ids: set[Any]) -> list[RecordT]:
         if not ids:
             return []
         return list(self.db.scalars(select(model).where(model.id.in_(ids))))

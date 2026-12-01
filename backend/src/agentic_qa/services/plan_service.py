@@ -78,6 +78,7 @@ from agentic_qa.schemas.admission import SandboxProfile
 from agentic_qa.schemas.model_outputs import GeneratorModelOutput, PlannerModelOutput
 from agentic_qa.schemas.requirement_scope import normalize_requirement_scope
 from agentic_qa.services.common import ServiceContext, canonical_hash, paginate_query, paginate_result
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.executable_scenario_compiler import (
     acceptance_sources,
     generated_collection,
@@ -1914,7 +1915,7 @@ class TestPlanService:
     def _plan_domains_map(self, plan_ids: list[UUID]) -> dict[UUID, list[str]]:
         if not plan_ids:
             return {}
-        domain_lookup = {plan_id: [] for plan_id in plan_ids}
+        domain_lookup: dict[UUID, list[str]] = {plan_id: [] for plan_id in plan_ids}
         rows = self.db.scalars(select(TestPlanDomain).where(TestPlanDomain.plan_id.in_(plan_ids)))
         for row in rows:
             domain_lookup[row.plan_id].append(row.domain.value)
@@ -1947,7 +1948,7 @@ class TestPlanService:
         raw_id = getattr(payload, "requirementVersionId", None) or input_payload.get("requirementVersionId")
         raw_scope = getattr(payload, "requirementScope", None) or input_payload.get("requirementScope")
         if raw_id is None and raw_scope is not None:
-            scope_payload = raw_scope.model_dump(mode="json") if hasattr(raw_scope, "model_dump") else dict(raw_scope)
+            scope_payload = raw_scope.model_dump(mode="json") if hasattr(raw_scope, "model_dump") else require_json_object(raw_scope)
             raw_id = scope_payload.get("requirementVersionId")
         if raw_id is None:
             return None
@@ -1961,7 +1962,7 @@ class TestPlanService:
     ) -> dict[str, object]:
         raw_scope = getattr(payload, "requirementScope", None) or input_payload.get("requirementScope")
         if raw_scope is not None:
-            scope_payload = raw_scope.model_dump(mode="json") if hasattr(raw_scope, "model_dump") else dict(raw_scope)
+            scope_payload = raw_scope.model_dump(mode="json") if hasattr(raw_scope, "model_dump") else require_json_object(raw_scope)
             return self._normalize_scope_payload(scope_payload, requirement_version_id)
         if requirement_version_id is None:
             return {}
@@ -1981,11 +1982,11 @@ class TestPlanService:
             raise ValueError("requirementScope.requirementVersionId must match requirementVersionId")
         return normalize_requirement_scope(
             requirement_version_id=scope_requirement_version_id,
-            selected_requirement_item_ids=[str(item) for item in scope_payload.get("selectedRequirementItemIds") or []],
-            requirement_version_ids=[str(item) for item in scope_payload.get("requirementVersionIds") or []] or None,
-            requirement_item_refs=list(scope_payload.get("requirementItemRefs") or []),
-            filters=dict(scope_payload.get("filters") or {}),
-            metadata=dict(scope_payload.get("metadata") or {}),
+            selected_requirement_item_ids=[str(item) for item in require_json_array(scope_payload.get("selectedRequirementItemIds") or [])],
+            requirement_version_ids=[str(item) for item in require_json_array(scope_payload.get("requirementVersionIds") or [])] or None,
+            requirement_item_refs=require_json_array(scope_payload.get("requirementItemRefs") or []),
+            filters=require_json_object(scope_payload.get("filters") or {}),
+            metadata=require_json_object(scope_payload.get("metadata") or {}),
             force_v2=str(scope_payload.get("schemaVersion")) == "phase8.requirement-scope.v2",
         )
 
@@ -2084,7 +2085,7 @@ class TestPlanService:
             limitations=list(
                 dict.fromkeys(
                     [
-                        *[str(item) for item in model_response.get("limitations", [])],
+                        *[str(item) for item in require_json_array(model_response.get("limitations", []))],
                         "DETERMINISTIC_FALLBACK_USED",
                     ]
                 )

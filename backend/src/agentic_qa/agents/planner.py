@@ -13,7 +13,7 @@ class PlannerAgent(BaseAgent):
             "核心主流程回归",
             "边界输入校验",
         ]
-        if requirements:
+        if isinstance(requirements, list) and requirements:
             functional_scenarios.extend(str(item) for item in requirements[:3])
         if "checkout" in diff_summary.lower():
             functional_scenarios.append("结算链路冒烟验证")

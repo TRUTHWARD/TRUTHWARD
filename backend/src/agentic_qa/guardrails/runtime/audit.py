@@ -172,6 +172,8 @@ class RuntimeGuardrailEngine:
             return result
         policy = self.policy_service.get_effective_policy(result.rule_id)
         decision_overrides = policy["decisionOverrides"]
+        if not isinstance(decision_overrides, dict):
+            raise ValueError("guardrail decision overrides must be an object")
         original_decision = result.decision.value
         if not policy["enabled"]:
             effective_decision = GuardrailDecision.ALLOW.value
@@ -224,7 +226,7 @@ class RuntimeGuardrailEngine:
             return value.isoformat()
         if isinstance(value, Enum):
             return value.value
-        if is_dataclass(value):
+        if is_dataclass(value) and not isinstance(value, type):
             return self._json_safe(asdict(value))
         if hasattr(value, "model_dump"):
             return self._json_safe(value.model_dump(mode="json"))

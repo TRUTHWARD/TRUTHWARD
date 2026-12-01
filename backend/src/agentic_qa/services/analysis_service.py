@@ -212,7 +212,7 @@ class AnalysisService:
                 final_decision_by = "triage"
 
                 if challenged:
-                    judge_input = {
+                    judge_input: dict[str, object] = {
                         "domain": task.domain.value,
                         "primaryResult": primary_result.payload,
                         "taskStatus": task.status.value,
@@ -325,7 +325,7 @@ class AnalysisService:
         for task in tasks:
             if task.status != TaskStatus.FAILED and not task.error_message:
                 continue
-            healing_input = {"taskType": task.task_type, "errorMessage": task.error_message or ""}
+            healing_input: dict[str, object] = {"taskType": task.task_type, "errorMessage": task.error_message or ""}
             result, model_response = self._invoke_agent(
                 agent=self.healer_agent,
                 execution_id=execution_id,
@@ -420,10 +420,12 @@ class AnalysisService:
 
     def _analysis_evidence_refs(self, task: ExecutionTask, input_payload: dict[str, object]) -> list[dict[str, object]]:
         evidence: list[dict[str, object]] = [{"type": "execution_task", "ref": str(task.id)}]
-        for metric in input_payload.get("metrics", []) if isinstance(input_payload.get("metrics"), list) else []:
+        raw_metrics = input_payload.get("metrics")
+        for metric in raw_metrics if isinstance(raw_metrics, list) else []:
             if isinstance(metric, dict) and metric.get("id"):
                 evidence.append({"type": "metric", "ref": str(metric["id"])})
-        for finding in input_payload.get("findings", []) if isinstance(input_payload.get("findings"), list) else []:
+        raw_findings = input_payload.get("findings")
+        for finding in raw_findings if isinstance(raw_findings, list) else []:
             if isinstance(finding, dict) and finding.get("id"):
                 evidence.append({"type": "raw_finding", "ref": str(finding["id"])})
         return evidence
@@ -432,7 +434,8 @@ class AnalysisService:
         if task.domain.value != "security":
             return []
         refs: list[dict[str, object]] = []
-        for finding in input_payload.get("findings", []) if isinstance(input_payload.get("findings"), list) else []:
+        raw_findings = input_payload.get("findings")
+        for finding in raw_findings if isinstance(raw_findings, list) else []:
             if isinstance(finding, dict):
                 refs.append(
                     {

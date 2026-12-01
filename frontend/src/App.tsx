@@ -776,10 +776,10 @@ function App() {
     setWorkItems(workItemsData.items);
   };
 
-  const refreshProjectMembers = async (projectId: string) => {
+  const refreshProjectMembers = useCallback(async (projectId: string) => {
     const membersData = await fetchProjectMembers(projectId);
     setProjectMembers(membersData.items);
-  };
+  }, [setProjectMembers]);
 
   const refreshConnectorBindings = async () => {
     if (!currentUser || (

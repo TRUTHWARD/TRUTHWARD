@@ -45,6 +45,6 @@ class TriageAgent(BaseAgent):
         return AgentResult(
             result=result,
             confidence=confidence,
-            evidence=result["evidence"],
+            evidence=[*evidence] or ["insufficient explicit evidence"],
             metadata={"status": category},
         )

@@ -57,6 +57,7 @@ from agentic_qa.runtime.qa_harness.contracts import BudgetSnapshot
 from agentic_qa.runtime.qa_harness.stop_reasons import HarnessRunState
 from agentic_qa.runtime.qa_harness.trajectory_events import TrajectoryRecorder
 from agentic_qa.schemas.skills import (
+    SkillManifestResponse,
     CandidateCapabilityBindingRequest,
     CapabilityBindingRequest,
     CapabilityBindingUpdateRequest,
@@ -76,6 +77,7 @@ from agentic_qa.services.common import (
     paginate_query,
     paginate_result,
 )
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.approval_service import ApprovalService
 from agentic_qa.services.community_skill_policy import (
     COMMUNITY_ENABLEMENT_POLICY,
@@ -614,6 +616,7 @@ class SkillService:
             )
         snapshot = self._manifest_snapshot(manifest)
         manifest_hash = self._manifest_hash(snapshot)
+        typed_manifest = SkillManifestResponse.model_validate({**manifest, "manifestHash": manifest_hash})
         version_name = str(manifest.get("version") or "")
         if not version_name or len(version_name) > 64:
             raise ValueError("COMMUNITY_SKILL_VERSION_INVALID")
@@ -647,15 +650,15 @@ class SkillService:
             version=version_name,
             manifest_hash=manifest_hash,
             manifest_snapshot=snapshot,
-            capabilities=dict(manifest["capabilities"]),
-            input_schema=dict(manifest["inputSchema"]),
-            output_schema=dict(manifest["outputSchema"]),
+            capabilities=dict(typed_manifest.capabilities),
+            input_schema=dict(typed_manifest.inputSchema),
+            output_schema=dict(typed_manifest.outputSchema),
             allowed_tools=[],
             allowed_connectors=[],
             risk_profile=dict(risk_profile),
             approval_policy=dict(approval_policy),
             data_access_policy=dict(data_policy),
-            replay_policy=dict(manifest["replayPolicy"]),
+            replay_policy=dict(typed_manifest.replayPolicy),
             extension_points=[str(item) for item in extension_points],
             compatibility=dict(compatibility),
             governance_status="active",
@@ -739,6 +742,7 @@ class SkillService:
 
         snapshot = self._manifest_snapshot(manifest)
         manifest_hash = self._manifest_hash(snapshot)
+        typed_manifest = SkillManifestResponse.model_validate({**manifest, "manifestHash": manifest_hash})
         skill = Skill(
             id=uuid4(),
             skill_id=skill_id,
@@ -751,19 +755,17 @@ class SkillService:
             version=str(manifest["version"]),
             manifest_hash=manifest_hash,
             manifest_snapshot=snapshot,
-            capabilities=dict(manifest["capabilities"]),
-            input_schema=dict(manifest["inputSchema"]),
-            output_schema=dict(manifest["outputSchema"]),
-            allowed_tools=[str(item) for item in manifest["allowedTools"]],
-            allowed_connectors=[
-                str(item) for item in manifest["allowedConnectors"]
-            ],
-            risk_profile=dict(manifest["riskProfile"]),
-            approval_policy=dict(manifest["approvalPolicy"]),
-            data_access_policy=dict(manifest["dataAccessPolicy"]),
-            replay_policy=dict(manifest["replayPolicy"]),
-            extension_points=[str(item) for item in manifest["extensionPoints"]],
-            compatibility=dict(manifest["compatibility"]),
+            capabilities=dict(typed_manifest.capabilities),
+            input_schema=dict(typed_manifest.inputSchema),
+            output_schema=dict(typed_manifest.outputSchema),
+            allowed_tools=list(typed_manifest.allowedTools),
+            allowed_connectors=list(typed_manifest.allowedConnectors),
+            risk_profile=dict(typed_manifest.riskProfile),
+            approval_policy=dict(typed_manifest.approvalPolicy),
+            data_access_policy=dict(typed_manifest.dataAccessPolicy),
+            replay_policy=dict(typed_manifest.replayPolicy),
+            extension_points=list(typed_manifest.extensionPoints),
+            compatibility=dict(typed_manifest.compatibility),
             governance_status="draft",
         )
         self.db.add(skill)
@@ -1450,7 +1452,7 @@ class SkillService:
 
     def workflow_capability_graph(
         self,
-        scope: dict[str, object] | None = None,
+        scope: Mapping[str, object] | None = None,
         *,
         edition: str | None = None,
     ) -> dict[str, object]:
@@ -1470,7 +1472,7 @@ class SkillService:
             bindable = bool(node["bindable"])
             current_binding_summary = None
             if bindable:
-                resolved = self.resolve_binding(extension_point_id, scope=scope or {})
+                resolved = self.resolve_binding(extension_point_id, scope=dict(scope or {}))
                 current_binding_summary = {
                     "skillId": resolved["skillId"],
                     "skillVersionId": resolved["skillVersionId"],
@@ -1777,7 +1779,7 @@ class SkillService:
             authoritative_capabilities_by_case=capabilities,
             shadow_capabilities_by_case=capabilities,
         )
-        shadow = dict(shadow_execution.get("shadow") or {})
+        shadow = require_json_object(shadow_execution.get("shadow") or {})
         eligible = shadow.get("status") == "completed" and bool(
             shadow.get("activationEligible")
         )
@@ -3458,7 +3460,7 @@ class SkillService:
             redact_sensitive_data(self._to_skill_result(result))
         )
         invocation.output_snapshot = output_snapshot
-        invocation.artifact_refs = output_snapshot["artifactRefs"]
+        invocation.artifact_refs = require_json_array(output_snapshot["artifactRefs"])
         invocation.status = "completed" if result.succeeded else "failed"
         if result.errors:
             invocation.error_message = redact_sensitive_text("; ".join(result.errors))
@@ -3886,6 +3888,7 @@ class SkillService:
                 self.db.flush()
             manifest_snapshot = self._manifest_snapshot(manifest)
             manifest_hash = self._manifest_hash(manifest_snapshot)
+            typed_manifest = SkillManifestResponse.model_validate({**manifest, "manifestHash": manifest_hash})
             version = self.db.scalar(
                 select(SkillVersion).where(
                     SkillVersion.skill_ref_id == skill.id,
@@ -3901,23 +3904,23 @@ class SkillService:
                         version=str(manifest["version"]),
                         manifest_hash=manifest_hash,
                         manifest_snapshot=manifest_snapshot,
-                        capabilities=dict(manifest["capabilities"]),
-                        input_schema=dict(manifest["inputSchema"]),
-                        output_schema=dict(manifest["outputSchema"]),
-                        allowed_tools=list(manifest["allowedTools"]),
-                        allowed_connectors=list(manifest["allowedConnectors"]),
-                        risk_profile=dict(manifest["riskProfile"]),
-                        approval_policy=dict(manifest["approvalPolicy"]),
-                        data_access_policy=dict(manifest["dataAccessPolicy"]),
-                        replay_policy=dict(manifest["replayPolicy"]),
-                        extension_points=list(manifest.get("extensionPoints", [])),
-                        compatibility=dict(manifest.get("compatibility", {})),
+                        capabilities=dict(typed_manifest.capabilities),
+                        input_schema=dict(typed_manifest.inputSchema),
+                        output_schema=dict(typed_manifest.outputSchema),
+                        allowed_tools=list(typed_manifest.allowedTools),
+                        allowed_connectors=list(typed_manifest.allowedConnectors),
+                        risk_profile=dict(typed_manifest.riskProfile),
+                        approval_policy=dict(typed_manifest.approvalPolicy),
+                        data_access_policy=dict(typed_manifest.dataAccessPolicy),
+                        replay_policy=dict(typed_manifest.replayPolicy),
+                        extension_points=list(typed_manifest.extensionPoints),
+                        compatibility=dict(typed_manifest.compatibility),
                         governance_status="active",
                     )
                 )
             else:
-                version.extension_points = list(manifest.get("extensionPoints", []))
-                version.compatibility = dict(manifest.get("compatibility", {}))
+                version.extension_points = list(typed_manifest.extensionPoints)
+                version.compatibility = dict(typed_manifest.compatibility)
                 version.governance_status = "active"
         self.db.flush()
 
@@ -4425,7 +4428,7 @@ class SkillService:
         trajectory_refs = list(recorder.refs)
         report_payload = dict(report)
         if report_kind == "contractValidation":
-            evidence_refs = list(report_payload.get("evidenceRefs") or [])
+            evidence_refs = require_json_array(report_payload.get("evidenceRefs") or [])
             evidence_refs.extend(
                 {"type": "harness_trajectory", "ref": ref}
                 for ref in trajectory_refs
@@ -4804,7 +4807,7 @@ class SkillService:
     ) -> dict[str, object]:
         version = self.db.get(SkillVersion, binding.skill_version_id)
         skill = self.db.get(Skill, version.skill_ref_id) if version else None
-        projection = {
+        projection: dict[str, object] = {
             "schemaVersion": "phase8.capability-binding.v1",
             "stateHash": self._binding_state_hash(binding),
             "communityLifecycle": self._community_lifecycle_projection(binding, version),
@@ -4931,7 +4934,7 @@ class SkillService:
             binding
         ):
             raise ValueError("SKILL_BINDING_CONCURRENT_MODIFICATION")
-        proposed = dict(approval_payload.get("proposed") or {})
+        proposed = require_json_object(approval_payload.get("proposed") or {})
         target_version = self.db.get(SkillVersion, UUID(str(proposed["skillVersionId"])))
         if target_version is None:
             raise ValueError("approved skill version not found")
@@ -5025,7 +5028,7 @@ class SkillService:
                 "bindingId": str(binding.id),
                 "approvalId": str(approval_id),
                 "operation": approval_payload.get("operation"),
-                "riskReasons": list(approval_payload.get("riskReasons") or []),
+                "riskReasons": require_json_array(approval_payload.get("riskReasons") or []),
             },
         )
         self.db.flush()
@@ -5062,7 +5065,7 @@ class SkillService:
             operation=operation,
             current=current,
             proposed=proposed,
-            risk_reasons=list(risk.get("reasons") or []),
+            risk_reasons=require_json_array(risk.get("reasons") or []),
             guardrail_event_refs=[refs["guardrailEventRef"]],
             audit_refs=[refs["auditRef"]],
             context=context,
@@ -5088,7 +5091,7 @@ class SkillService:
             "approvalState": "pending",
             "approvalId": approval["approvalId"],
             "riskLevel": risk["riskLevel"],
-            "riskReasons": list(risk.get("reasons") or []),
+            "riskReasons": require_json_array(risk.get("reasons") or []),
             "requestedBy": str(context.user.id),
             "current": current,
             "proposed": proposed,
@@ -5105,7 +5108,7 @@ class SkillService:
                 "bindingId": str(binding.id),
                 "operation": operation,
                 "reason": "high-risk capability binding lifecycle change requires approval",
-                "riskReasons": list(risk.get("reasons") or []),
+                "riskReasons": require_json_array(risk.get("reasons") or []),
             },
         }
 
@@ -5145,20 +5148,20 @@ class SkillService:
                 "operation": operation,
                 "decision": decision.value,
                 "riskLevel": risk.get("riskLevel"),
-                "riskReasons": list(risk.get("reasons") or []),
+                "riskReasons": require_json_array(risk.get("reasons") or []),
                 "approvalId": str(approval_id) if approval_id else None,
                 "current": current,
                 "proposed": proposed,
             },
         )
         self.db.flush()
-        guardrail_ref = {
+        guardrail_ref: dict[str, object] = {
             "type": "guardrail_event",
             "id": str(event.id),
             "ruleId": event.rule_id,
             "decision": event.decision.value,
         }
-        audit_ref = {"type": "audit_log", "id": str(audit.id), "action": audit.action}
+        audit_ref: dict[str, object] = {"type": "audit_log", "id": str(audit.id), "action": audit.action}
         binding.guardrail_event_refs = self._append_ref(binding.guardrail_event_refs, guardrail_ref)
         binding.audit_refs = self._append_ref(binding.audit_refs, audit_ref)
         self.db.flush()
@@ -5206,7 +5209,7 @@ class SkillService:
                 "operation": operation,
                 "approvalId": str(approval_id) if approval_id else None,
                 "riskLevel": risk.get("riskLevel"),
-                "riskReasons": list(risk.get("reasons") or []),
+                "riskReasons": require_json_array(risk.get("reasons") or []),
                 "current": current,
                 "proposed": proposed,
             },
@@ -5470,7 +5473,7 @@ class SkillService:
             status="active",
             priority=binding.priority,
             binding_config={
-                **dict(proposed.get("bindingConfig") or {}),
+                **require_json_object(proposed.get("bindingConfig") or {}),
                 "rollbackSourceBindingId": str(binding.id),
                 "rollbackReasonCode": reason_code,
             },
@@ -5621,6 +5624,7 @@ class SkillService:
         target_version: SkillVersion,
     ) -> dict[str, object]:
         updates = payload.model_dump(exclude_unset=True)
+        raw_priority = updates.get("priority")
         binding_config = (
             dict(updates["bindingConfig"])
             if "bindingConfig" in updates and updates["bindingConfig"] is not None
@@ -5636,7 +5640,7 @@ class SkillService:
             stage=updates["stage"] if "stage" in updates else binding.stage,
             domain=updates["domain"] if "domain" in updates else binding.domain,
             status=str(updates.get("status") or binding.status),
-            priority=int(updates.get("priority") if updates.get("priority") is not None else binding.priority),
+            priority=int(raw_priority if raw_priority is not None else binding.priority),
             binding_config=binding_config,
         )
 
@@ -5649,14 +5653,17 @@ class SkillService:
         binding.extension_point_id = str(proposed["extensionPointId"])
         binding.skill_version_id = UUID(str(proposed["skillVersionId"]))
         binding.scope_type = str(proposed["scopeType"])
-        binding.scope_id = proposed.get("scopeId") if proposed.get("scopeId") is None else str(proposed.get("scopeId"))
-        binding.project_id = proposed.get("projectId") if proposed.get("projectId") is None else str(proposed.get("projectId"))
-        binding.environment = proposed.get("environment") if proposed.get("environment") is None else str(proposed.get("environment"))
-        binding.stage = proposed.get("stage") if proposed.get("stage") is None else str(proposed.get("stage"))
-        binding.domain = proposed.get("domain") if proposed.get("domain") is None else str(proposed.get("domain"))
+        binding.scope_id = None if proposed.get("scopeId") is None else str(proposed.get("scopeId"))
+        binding.project_id = None if proposed.get("projectId") is None else str(proposed.get("projectId"))
+        binding.environment = None if proposed.get("environment") is None else str(proposed.get("environment"))
+        binding.stage = None if proposed.get("stage") is None else str(proposed.get("stage"))
+        binding.domain = None if proposed.get("domain") is None else str(proposed.get("domain"))
         binding.status = str(proposed["status"])
-        binding.priority = int(proposed["priority"])
-        binding.binding_config = dict(proposed.get("bindingConfig") or {})
+        raw_priority = proposed["priority"]
+        if not isinstance(raw_priority, (int, float, str)):
+            raise ValueError("binding priority must be numeric")
+        binding.priority = int(raw_priority)
+        binding.binding_config = require_json_object(proposed.get("bindingConfig") or {})
         binding.updated_by = context.user.id
 
     def _binding_change_risk(
@@ -5827,7 +5834,7 @@ class SkillService:
             skill=skill_id,
             operation=str(request.get("operation") or invocation.extension_point_id or "invoke"),
             provider=None,
-            payload=dict(request.get("payload") or request),
+            payload=require_json_object(request.get("payload") or request),
             metadata={
                 "sourceWorkflow": invocation.source_workflow,
                 "extensionPointId": invocation.extension_point_id,
@@ -6011,7 +6018,7 @@ class SkillService:
     ) -> dict[str, object]:
         enriched = dict(resolution)
         enriched["capabilityDecisionRefs"] = [
-            *list(enriched.get("capabilityDecisionRefs") or []),
+            *require_json_array(enriched.get("capabilityDecisionRefs") or []),
             {
                 "type": "capability",
                 "decision": "allow",
@@ -6020,7 +6027,7 @@ class SkillService:
             },
         ]
         enriched["licenseDecisionRefs"] = [
-            *list(enriched.get("licenseDecisionRefs") or []),
+            *require_json_array(enriched.get("licenseDecisionRefs") or []),
             {
                 "type": "edition",
                 "decision": "allow",
@@ -6031,7 +6038,7 @@ class SkillService:
             list(approval_refs)
             if approval_refs
             else [
-                *list(enriched.get("approvalDecisionRefs") or []),
+                *require_json_array(enriched.get("approvalDecisionRefs") or []),
                 {
                     "type": "approval",
                     "decision": "not_required",
@@ -6042,7 +6049,7 @@ class SkillService:
         return enriched
 
     def _with_runtime_metadata(self, invocation: SkillInvocation, payload: dict[str, object]) -> dict[str, object]:
-        metadata = dict(payload.get("metadata") or {})
+        metadata = require_json_object(payload.get("metadata") or {})
         resolution = dict(invocation.resolution_snapshot or {})
         metadata.setdefault("runtime", "capability-gateway")
         metadata.setdefault("skillInvocationId", str(invocation.id))
@@ -6056,7 +6063,7 @@ class SkillService:
         payload: dict[str, object],
     ) -> dict[str, object]:
         outcome = dict(self._execution_outcomes.get(invocation.id) or {})
-        metadata = dict(payload.get("metadata") or {})
+        metadata = require_json_object(payload.get("metadata") or {})
         raw_attempt_count = outcome.get("attemptCount")
         attempt_count = (
             int(raw_attempt_count)
@@ -6314,8 +6321,10 @@ class SkillService:
     ) -> bool:
         if "admin" in context.user.roles or "system" in context.user.roles:
             return False
-        approval_policy = manifest.get("approvalPolicy") if isinstance(manifest.get("approvalPolicy"), dict) else {}
-        manifest_risk_profile = manifest.get("riskProfile") if isinstance(manifest.get("riskProfile"), dict) else {}
+        raw_approval = manifest.get("approvalPolicy")
+        approval_policy = raw_approval if isinstance(raw_approval, dict) else {}
+        raw_risk = manifest.get("riskProfile")
+        manifest_risk_profile = raw_risk if isinstance(raw_risk, dict) else {}
         risk_profile = payload.riskProfile or manifest_risk_profile
         risk_level = str(risk_profile.get("level") or "").lower()
         return bool(approval_policy.get("required") or risk_profile.get("requiresApproval") or risk_level == "high")
@@ -6328,8 +6337,10 @@ class SkillService:
     ) -> None:
         if "admin" in context.user.roles or "system" in context.user.roles:
             return
-        approval_policy = manifest.get("approvalPolicy") if isinstance(manifest.get("approvalPolicy"), dict) else {}
-        manifest_risk_profile = manifest.get("riskProfile") if isinstance(manifest.get("riskProfile"), dict) else {}
+        raw_approval = manifest.get("approvalPolicy")
+        approval_policy = raw_approval if isinstance(raw_approval, dict) else {}
+        raw_risk = manifest.get("riskProfile")
+        manifest_risk_profile = raw_risk if isinstance(raw_risk, dict) else {}
         risk_profile = payload.riskProfile or manifest_risk_profile
         if approval_policy.get("privileged") or risk_profile.get("privileged"):
             raise ValueError("privileged skills require system/admin role")
@@ -6458,13 +6469,13 @@ class SkillService:
                 raise ValueError(f"SKILL_MANIFEST_{field_name.upper()}_INVALID")
             if len(set(values)) != len(values):
                 raise ValueError(f"SKILL_MANIFEST_{field_name.upper()}_DUPLICATE")
-        extension_points = list(manifest["extensionPoints"])
+        extension_points = require_json_array(manifest["extensionPoints"])
         if not extension_points:
             raise ValueError("SKILL_MANIFEST_EXTENSION_POINT_REQUIRED")
-        risk_level = str(dict(manifest["riskProfile"]).get("level") or "").lower()
+        risk_level = str(require_json_object(manifest["riskProfile"]).get("level") or "").lower()
         if risk_level not in {"low", "medium", "high"}:
             raise ValueError("SKILL_MANIFEST_RISK_PROFILE_INVALID")
-        compatibility = dict(manifest["compatibility"])
+        compatibility = require_json_object(manifest["compatibility"])
         adapter_id = str(compatibility.get("runtimeAdapter") or "")
         result_kind = str(compatibility.get("runtimeResultKind") or "")
         for extension_point in extension_points:

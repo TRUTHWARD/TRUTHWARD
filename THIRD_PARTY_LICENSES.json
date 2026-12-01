@@ -14,19 +14,19 @@
   "lockfiles": [
     {
       "path": "backend/pyproject.toml",
-      "normalizedSha256": "b4e15321c5de906c918f058fdeb973451db488b6e98c7bbd662e24ec13e098b4"
+      "normalizedSha256": "01338a0f600b4b74c9ece96fc8167f730be0560ac405cdbe2f6419078fc6a774"
     },
     {
       "path": "backend/uv.lock",
-      "normalizedSha256": "48bb8bcb40969368edea35d4085872e1ddbb471756fa81688d3e657901842bf9"
+      "normalizedSha256": "85db689a6a7eceed329912f71cdd713125940d5f36cc1eda54c85aaa0c44a821"
     },
     {
       "path": "frontend/package.json",
-      "normalizedSha256": "1adf905bcb2a45e2434e30927deb2669993323cd7dd4b2116b7025df0f1119b4"
+      "normalizedSha256": "5b2fa759a242197427668d1eea3339710a6da7041a5f3ea5e2342ddbef1bcf08"
     },
     {
       "path": "frontend/package-lock.json",
-      "normalizedSha256": "e62659a6369f6d49c1f2fd9a88e0e36e7c849f5932f151b8b2df6084d29a57b4"
+      "normalizedSha256": "9de14c785b723e85bb15dc6fcfeb8a5292cc0b351e426fa674621fe62a8a8638"
     }
   ],
   "directRuntimeDependencies": [
@@ -34,8 +34,8 @@
     {"ecosystem": "pypi", "name": "fastapi", "lockedVersion": "0.139.2", "licenseMetadata": "MIT"},
     {"ecosystem": "pypi", "name": "httpx", "lockedVersion": "0.28.1", "licenseMetadata": "BSD-3-Clause"},
     {"ecosystem": "pypi", "name": "onnxruntime", "lockedVersion": "1.27.0", "licenseMetadata": "MIT"},
-    {"ecosystem": "pypi", "name": "pillow", "lockedVersion": "12.3.0", "licenseMetadata": "MIT-CMU"},
-    {"ecosystem": "pypi", "name": "pypdf", "lockedVersion": "6.16.2", "licenseMetadata": "BSD-3-Clause"},
+    {"ecosystem": "pypi", "name": "pillow", "lockedVersion": "13.0.0", "licenseMetadata": "MIT-CMU"},
+    {"ecosystem": "pypi", "name": "pypdf", "lockedVersion": "6.21.4", "licenseMetadata": "BSD-3-Clause"},
     {"ecosystem": "pypi", "name": "pypdfium2", "lockedVersion": "5.12.1", "licenseMetadata": "BSD-3-Clause, Apache-2.0, dependency licenses"},
     {"ecosystem": "pypi", "name": "psycopg", "lockedVersion": "3.3.4", "licenseMetadata": "LGPL-3.0-only"},
     {"ecosystem": "pypi", "name": "psycopg-binary", "lockedVersion": "3.3.4", "licenseMetadata": "LGPL-3.0-only"},
@@ -52,7 +52,7 @@
     {"ecosystem": "npm", "name": "zustand", "lockedVersion": "5.0.14", "licenseMetadata": "MIT"}
   ],
   "resolvedNoAssertionReview": {
-    "reviewedCount": 95,
+    "reviewedCount": 105,
     "reviewedAt": "2026-08-31",
     "reviewer": "project owner release review",
     "scope": "the exact backend/uv.lock and frontend/package-lock.json source-export dependency closure",
@@ -160,7 +160,17 @@
     {"ecosystem":"pypi","name":"vine","lockedVersion":"5.1.0","licenseExpression":"BSD-3-Clause","evidenceBasis":"release_metadata_and_sdist_license","evidenceRef":"https://pypi.org/pypi/vine/5.1.0/json"},
     {"ecosystem":"pypi","name":"watchfiles","lockedVersion":"1.2.0","licenseExpression":"MIT","evidenceBasis":"release_metadata_and_classifier","evidenceRef":"https://pypi.org/pypi/watchfiles/1.2.0/json"},
     {"ecosystem":"pypi","name":"wcwidth","lockedVersion":"0.8.2","licenseExpression":"MIT","evidenceBasis":"pypi_license_expression","evidenceRef":"https://pypi.org/pypi/wcwidth/0.8.2/json"},
-    {"ecosystem":"pypi","name":"websockets","lockedVersion":"16.1.1","licenseExpression":"BSD-3-Clause","evidenceBasis":"pypi_license_expression","evidenceRef":"https://pypi.org/pypi/websockets/16.1.1/json"}
+    {"ecosystem":"pypi","name":"websockets","lockedVersion":"16.1.1","licenseExpression":"BSD-3-Clause","evidenceBasis":"pypi_license_expression","evidenceRef":"https://pypi.org/pypi/websockets/16.1.1/json"},
+    {"ecosystem":"pypi","name":"boto3","lockedVersion":"1.44.11","licenseExpression":"Apache-2.0","evidenceBasis":"exact_version_pypi_license_field","evidenceRef":"https://pypi.org/pypi/boto3/1.44.11/json","metadataSha256":"ac7247ffd3cf30520a8f99e55425c3d554a3ba1bebf02d8c790985bfe26d9e82","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"botocore","lockedVersion":"1.44.11","licenseExpression":"Apache-2.0","evidenceBasis":"exact_version_pypi_license_field","evidenceRef":"https://pypi.org/pypi/botocore/1.44.11/json","metadataSha256":"620d78a3dce848c4f078cb5f404e2b4b122d567b71f021b23b8f5d408e75fd6b","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"certifi","lockedVersion":"2026.11.20","licenseExpression":"MPL-2.0","evidenceBasis":"exact_version_pypi_license_field","evidenceRef":"https://pypi.org/pypi/certifi/2026.11.20/json","metadataSha256":"6959a4fa5a31855d093cdd90f5724ea5403dbdcec1402b4b4f00a6825dfdd5f7","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"filelock","lockedVersion":"4.3.1","licenseExpression":"MIT","evidenceBasis":"exact_version_pypi_license_expression","evidenceRef":"https://pypi.org/pypi/filelock/4.3.1/json","metadataSha256":"3234712a5982af4626a1d7b360c57a0e786a7864b68e4608dd629d92c2bec072","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"jmespath","lockedVersion":"1.1.0","licenseExpression":"MIT","evidenceBasis":"exact_version_pypi_license_field","evidenceRef":"https://pypi.org/pypi/jmespath/1.1.0/json","metadataSha256":"de5bfed61841dea8dd10c05206276a42f526f10cd96a57717e24fa8d94f98111","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"msgpack","lockedVersion":"1.2.4","licenseExpression":"Apache-2.0","evidenceBasis":"exact_version_pypi_license_expression","evidenceRef":"https://pypi.org/pypi/msgpack/1.2.4/json","metadataSha256":"6fb5984e62a21072b8f9a5a5bd2b9d6add981390b5dbed608d840d613f46e348","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"pillow","lockedVersion":"13.0.0","licenseExpression":"MIT-CMU","evidenceBasis":"exact_version_pypi_license_expression","evidenceRef":"https://pypi.org/pypi/pillow/13.0.0/json","metadataSha256":"183d4151cbc909acf39d4d5d48469d6bc66d5516e7f506854241839d0611b69e","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"pypdf","lockedVersion":"6.21.4","licenseExpression":"BSD-3-Clause","evidenceBasis":"exact_version_pypi_license_expression","evidenceRef":"https://pypi.org/pypi/pypdf/6.21.4/json","metadataSha256":"b45425043ef5052ffaa71a2f91f5147c204dcc9aebf2f59a2ea80a9fe421490c","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"s3transfer","lockedVersion":"0.19.3","licenseExpression":"Apache-2.0","evidenceBasis":"exact_version_pypi_license_field","evidenceRef":"https://pypi.org/pypi/s3transfer/0.19.3/json","metadataSha256":"05e5e0fe25ff2a54e775257f557bd60e2648803eb487e23945f1583820cb62e5","reviewedAt":"2026-11-25"},
+    {"ecosystem":"pypi","name":"urllib3","lockedVersion":"2.8.0","licenseExpression":"MIT","evidenceBasis":"exact_version_pypi_license_expression","evidenceRef":"https://pypi.org/pypi/urllib3/2.8.0/json","metadataSha256":"5315e7401db3cacccd0c2ce5daf81f752a9cc3614b18c37f2b79930b7159ce2f","reviewedAt":"2026-11-25"}
   ],
   "manualReviewRequired": []
 }

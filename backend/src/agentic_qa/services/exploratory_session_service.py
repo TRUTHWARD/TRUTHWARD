@@ -876,12 +876,12 @@ class ExploratorySessionService(ExploratorySessionQueryService):
                     if normalized_image.mode != target_mode:
                         normalized_image = normalized_image.convert(target_mode)
                     output = BytesIO()
-                    save_options: dict[str, object] = {"format": image_format}
+                    save_options: dict[str, int | bool] = {}
                     if image_format == "PNG":
                         save_options["optimize"] = True
                     elif image_format in {"JPEG", "WEBP"}:
                         save_options["quality"] = 90
-                    normalized_image.save(output, **save_options)
+                    normalized_image.save(output, image_format, **save_options)
                     normalized = output.getvalue()
         except ValueError:
             raise

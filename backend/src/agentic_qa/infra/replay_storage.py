@@ -5,10 +5,19 @@ import hashlib
 import os
 from abc import ABC, abstractmethod
 from pathlib import Path, PureWindowsPath
+from typing import TypedDict
 from urllib.parse import unquote
 from uuid import uuid4
 
 from agentic_qa.infra.settings import get_settings
+
+
+class ReplayWriteResult(TypedDict):
+    storageRef: str
+    contentHash: str
+    byteSize: int
+    compression: str
+    adapter: str
 
 
 class StorageAdapter(ABC):
@@ -17,7 +26,7 @@ class StorageAdapter(ABC):
     adapter_name: str
 
     @abstractmethod
-    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> dict[str, object]:
+    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> ReplayWriteResult:
         raise NotImplementedError
 
     @abstractmethod
@@ -38,7 +47,7 @@ class LocalReplayStorageAdapter(StorageAdapter):
         self.root_dir = Path(configured_root).resolve()
         self.root_dir.mkdir(parents=True, exist_ok=True)
 
-    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> dict[str, object]:
+    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> ReplayWriteResult:
         content_hash = "sha256:" + hashlib.sha256(payload).hexdigest()
         safe_replay_id = _safe_component(replay_id)
         safe_section = _safe_component(section_name)
@@ -95,7 +104,7 @@ class ObjectReplayStorageAdapter(StorageAdapter):
         self.bucket = _safe_component(bucket or settings.replay_repository_object_storage_bucket)
         self._scheme = f"object://{self.bucket}/"
 
-    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> dict[str, object]:
+    def write_section(self, *, replay_id: str, section_name: str, payload: bytes) -> ReplayWriteResult:
         content_hash = "sha256:" + hashlib.sha256(payload).hexdigest()
         safe_replay_id = _safe_component(replay_id)
         safe_section = _safe_component(section_name)

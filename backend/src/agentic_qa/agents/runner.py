@@ -28,13 +28,19 @@ class RunnerAgent(BaseAgent):
         config = input_payload.get("config", {})
         domain = str(input_payload.get("domain", "functional"))
         runner = str(input_payload.get("runner", "playwright"))
-        default_timeout = int(input_payload.get("runnerTimeoutSeconds", 60))
+        raw_timeout = input_payload.get("runnerTimeoutSeconds", 60)
+        if not isinstance(raw_timeout, (int, float, str)):
+            raise ValueError("runnerTimeoutSeconds must be numeric")
+        default_timeout = int(raw_timeout)
         timeout_seconds = (
             int(config.get("timeoutSeconds", default_timeout))
             if isinstance(config, dict)
             else default_timeout
         )
-        parallelism = int(input_payload.get("parallelism", 1))
+        raw_parallelism = input_payload.get("parallelism", 1)
+        if not isinstance(raw_parallelism, (int, float, str)):
+            raise ValueError("parallelism must be numeric")
+        parallelism = int(raw_parallelism)
 
         payload = {
             "skillRequest": {

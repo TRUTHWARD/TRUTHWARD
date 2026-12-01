@@ -630,10 +630,10 @@ class ModelService:
                 self._validate_credential_ref(validated.apiKeyRef, project_id=validated.projectId)
                 return validated.model_dump(mode="json", by_alias=True)
             if action == "update":
-                validated = UpdateModelRequest.model_validate(model_payload)
-                self._validate_credential_ref(validated.apiKeyRef, project_id=validated.projectId)
-                projected = validated.model_dump(mode="json", by_alias=True, exclude_none=True)
-                if "environmentId" in validated.model_fields_set and validated.environmentId is None:
+                update = UpdateModelRequest.model_validate(model_payload)
+                self._validate_credential_ref(update.apiKeyRef, project_id=update.projectId)
+                projected = update.model_dump(mode="json", by_alias=True, exclude_none=True)
+                if "environmentId" in update.model_fields_set and update.environmentId is None:
                     projected["environmentId"] = None
                 return projected
             if action == "delete":
@@ -730,13 +730,14 @@ class ModelService:
         return f"Approval required before applying model governance action '{action}' to model {model_name}."
 
     def _summarize_model_payload(self, payload: dict[str, object]) -> dict[str, object]:
+        capabilities = payload.get("capabilities")
         return {
             "keys": sorted(payload.keys()),
             "providerConfigured": payload.get("provider"),
             "roles": payload.get("roles"),
             "enabled": payload.get("enabled"),
             "priority": payload.get("priority"),
-            "capabilityKeys": sorted((payload.get("capabilities") or {}).keys()) if isinstance(payload.get("capabilities"), dict) else [],
+            "capabilityKeys": sorted(capabilities.keys()) if isinstance(capabilities, dict) else [],
         }
 
     def _roles_for_model(self, model_id: UUID) -> list[str]:
@@ -746,7 +747,7 @@ class ModelService:
     def _roles_for_models(self, model_ids: list[UUID]) -> dict[UUID, list[str]]:
         if not model_ids:
             return {}
-        role_lookup = {model_id: [] for model_id in model_ids}
+        role_lookup: dict[UUID, list[str]] = {model_id: [] for model_id in model_ids}
         bindings = self.db.scalars(
             select(ModelRoleBinding)
             .where(ModelRoleBinding.model_id.in_(model_ids))
@@ -855,6 +856,8 @@ class ModelService:
 
     def _bounded_confidence(self, value: object) -> float:
         try:
+            if not isinstance(value, (int, float, str)):
+                return 0.0
             confidence = float(value or 0.0)
         except (TypeError, ValueError):
             return 0.0

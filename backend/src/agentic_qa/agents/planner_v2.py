@@ -25,7 +25,7 @@ class PlannerAgent(BaseAgent):
             "core journey regression",
             "boundary input validation",
         ]
-        if requirements:
+        if isinstance(requirements, list) and requirements:
             functional_scenarios.extend(str(item) for item in requirements[:3])
         if "checkout" in diff_summary.lower():
             functional_scenarios.append("checkout smoke verification")

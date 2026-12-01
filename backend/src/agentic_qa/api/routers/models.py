@@ -4,6 +4,7 @@ from typing import Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import TypeAdapter
 
 from agentic_qa.api.deps import any_capability_dependency, capability_dependency, get_current_user, get_db, get_request_id, get_trace_id
 from agentic_qa.api.responses import success_response
@@ -78,6 +79,10 @@ def _serialize_invoke_response(raw_response: dict[str, object], tool_calls: list
         "completionTokens": raw_response.get("completionTokens"),
         "totalTokens": raw_response.get("totalTokens"),
     }
+    validated_usage = TypeAdapter(dict[str, int | None]).validate_python(usage)
+    raw_latency = raw_response.get("latencyMs") or 0
+    if not isinstance(raw_latency, (int, float, str)):
+        raise ValueError("model latency must be numeric")
     return ModelInvokeResponse(
         modelInvocationId=UUID(str(invocation_id)) if invocation_id else None,
         modelId=UUID(str(model_id)) if model_id else None,
@@ -91,8 +96,8 @@ def _serialize_invoke_response(raw_response: dict[str, object], tool_calls: list
         fallbackUsed=bool(raw_response.get("fallbackUsed", False)),
         fallbackReason=str(raw_response["fallbackReason"]) if raw_response.get("fallbackReason") else None,
         finishReason="stop",
-        usage=usage,
-        latencyMs=int(raw_response.get("latencyMs") or 0),
+        usage=validated_usage,
+        latencyMs=int(raw_latency),
         toolCalls=tool_calls or [],
     )
 
@@ -186,7 +191,7 @@ def invoke_model_with_tools(
         environment_id=payload.environmentId,
         context=ServiceContext(user=user, request_id=get_request_id(request), trace_id=str(payload.traceId or UUID(str(get_trace_id(request))))),
     )
-    tool_calls = [
+    tool_calls: list[dict[str, object]] = [
         {"name": tool_name, "mode": payload.toolChoice}
         for tool_name in payload.allowedToolNames[: payload.toolCallLimit]
     ]

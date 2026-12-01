@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:oss": "tsc -p tsconfig.oss.json && vite build --mode oss",
-    "lint": "eslint . --max-warnings 13",
+    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",
     "test:oss": "vitest run --mode oss",
@@ -32,8 +32,8 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.4.1",
-    "@vitest/coverage-v8": "3.2.7",
-    "eslint": "10.8.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.3",
     "globals": "16.3.0",
@@ -41,13 +41,14 @@
     "pixelmatch": "7.2.0",
     "pngjs": "7.0.0",
     "typescript": "^5.8.2",
-    "typescript-eslint": "8.65.0",
-    "vite": "^6.4.3",
-    "vitest": "3.2.7"
+    "typescript-eslint": "8.74.0",
+    "vite": "^6.4.4",
+    "vitest": "5.1.1"
   },
   "overrides": {
-    "brace-expansion": "5.0.9",
+    "brace-expansion": "5.0.12",
     "nanoid": "3.3.18",
-    "test-exclude": "8.0.0"
+    "source-map-js": "1.2.2",
+    "zod": "^4.6.6"
   }
 }

@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
+from agentic_qa.services.common import require_json_object
+from agentic_qa.services.common import require_json_array
 
 import os
 import re
@@ -91,7 +93,7 @@ class HealthService:
 
     def get_readiness(self) -> dict[str, object]:
         health = self.get_health()
-        services = dict(health["services"])
+        services = require_json_object(health["services"])
         critical_services = {
             "db": services["db"],
             "redis": services["redis"],
@@ -384,7 +386,7 @@ class HealthService:
         if actual_requested and not credential_ref:
             actual_missing.append("REPLAY_OBJECT_CREDENTIAL_REF")
         if actual_requested and not ref_validation["valid"]:
-            actual_missing.extend(ref_validation["errors"])
+            actual_missing.extend(str(item) for item in require_json_array(ref_validation["errors"]))
         if not actual_requested:
             actual_status = "deployment_specific_not_validated"
             actual_summary = "External object storage actual validation is opt-in and has not been requested in this runtime."
@@ -585,7 +587,7 @@ class HealthService:
             self._item(
                 "migration-ledger",
                 "Migration ledger repeatability",
-                ledger["status"],
+                str(ledger["status"]),
                 str(ledger["summary"]),
                 {
                     "numberedMigrationCount": len(migration_files),
@@ -796,7 +798,7 @@ class HealthService:
             "unavailable": 0,
         }
         for category in categories:
-            for item in category["items"]:
+            for item in require_json_array(category["items"]):
                 status = item["status"]
                 if status == "local_passed":
                     counts["localPassed"] += 1

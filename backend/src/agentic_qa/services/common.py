@@ -7,8 +7,9 @@ import base64
 import binascii
 from datetime import datetime, timezone
 from uuid import UUID
-from threading import RLock
-from collections.abc import Iterator
+from threading import Lock, RLock
+from _thread import LockType
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -22,7 +23,7 @@ from agentic_qa.infra.security import CurrentUser
 
 
 _LOCAL_TRANSACTION_LOCKS_GUARD = RLock()
-_LOCAL_TRANSACTION_LOCKS: dict[str, RLock] = {}
+_LOCAL_TRANSACTION_LOCKS: dict[str, LockType] = {}
 _LOCAL_SESSION_LOCKS_KEY = "service_transaction_advisory_locks"
 
 
@@ -51,6 +52,19 @@ class IdempotencyConflictError(ValueError):
 
 class InvalidPaginationCursor(ValueError):
     """Raised when an opaque keyset cursor cannot be safely decoded."""
+
+
+def require_json_object(value: object) -> dict[str, Any]:
+    """Narrow a dynamic JSON boundary without accepting arbitrary iterables."""
+    if not isinstance(value, Mapping) or not all(isinstance(key, str) for key in value):
+        raise ValueError("expected a JSON object")
+    return dict(value)
+
+
+def require_json_array(value: object) -> list[Any]:
+    if not isinstance(value, (list, tuple)):
+        raise ValueError("expected a JSON array")
+    return list(value)
 
 
 def canonical_json(payload: object) -> str:
@@ -83,7 +97,10 @@ def acquire_transaction_advisory_lock(
         if any(item[0] == key for item in held):
             return
         with _LOCAL_TRANSACTION_LOCKS_GUARD:
-            lock = _LOCAL_TRANSACTION_LOCKS.setdefault(key, RLock())
+            # FastAPI may close a yielded DB session in a different worker
+            # thread. Session ownership, rather than thread ownership, controls
+            # re-entry above and release at the outer transaction boundary.
+            lock = _LOCAL_TRANSACTION_LOCKS.setdefault(key, Lock())
         lock.acquire()
         held.append((key, lock))
         return

@@ -23,6 +23,7 @@ from agentic_qa.services.requirement_intake_service import (
     MAX_UPLOAD_BYTES,
     RequirementIntakeDuplicateError,
     RequirementIntakeService,
+    UploadBatchFile,
 )
 from agentic_qa.services.scope_service import ScopeAuthorizationError
 
@@ -154,7 +155,7 @@ async def upload_requirement_intake_batch_sources(
     user=Depends(capability_dependency("requirements.manage")),
 ) -> dict[str, object]:
     try:
-        file_payloads = [
+        file_payloads: list[UploadBatchFile] = [
             {
                 "fileName": file.filename or f"upload-{index}.txt",
                 "contentType": file.content_type,

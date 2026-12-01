@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+from collections.abc import Iterable
 import hashlib
 import json
 from typing import Any
@@ -61,7 +62,7 @@ def normalize_requirement_scope(
     requirement_version_id: UUID,
     selected_requirement_item_ids: list[str] | None = None,
     requirement_version_ids: list[UUID | str] | None = None,
-    requirement_item_refs: list[dict[str, Any] | RequirementItemRef] | None = None,
+    requirement_item_refs: Iterable[dict[str, Any] | RequirementItemRef] | None = None,
     filters: dict[str, Any] | None = None,
     metadata: dict[str, Any] | None = None,
     force_v2: bool = False,
@@ -130,7 +131,7 @@ def requirement_scope_id(scope: dict[str, Any] | None) -> str | None:
         selected_ids = _dedupe_strings(scope.get("selectedRequirementItemIds") or [])
         if not selected_ids:
             return str(requirement_version_id)
-        canonical_payload = {
+        canonical_payload: dict[str, Any] = {
             "schemaVersion": REQUIREMENT_SCOPE_SCHEMA_VERSION,
             "requirementVersionId": str(requirement_version_id),
             "selectedRequirementItemIds": selected_ids,
@@ -194,7 +195,7 @@ def scope_version_ids(scope: dict[str, Any] | None) -> list[UUID]:
     return _dedupe_uuids([item for item in raw if item])
 
 
-def _normalize_item_refs(values: list[dict[str, Any] | RequirementItemRef]) -> list[RequirementItemRef]:
+def _normalize_item_refs(values: Iterable[dict[str, Any] | RequirementItemRef]) -> list[RequirementItemRef]:
     by_version: dict[UUID, list[str]] = {}
     order: list[UUID] = []
     for value in values:
@@ -217,7 +218,7 @@ def _dedupe_strings(values: list[Any]) -> list[str]:
     return cleaned
 
 
-def _dedupe_uuids(values: list[UUID | str]) -> list[UUID]:
+def _dedupe_uuids(values: Iterable[UUID | str]) -> list[UUID]:
     cleaned: list[UUID] = []
     for value in values:
         item = UUID(str(value))

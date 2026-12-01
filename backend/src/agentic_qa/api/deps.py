@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 import re
 from uuid import UUID, uuid4
 
@@ -31,7 +31,7 @@ def get_parent_span_id(request: Request) -> str | None:
     return request.state.parent_span_id
 
 
-def get_db() -> Session:
+def get_db() -> Iterator[Session]:
     yield from get_db_session()
 
 

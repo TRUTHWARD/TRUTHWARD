@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Locale, t, userFacingError } from "../i18n";
@@ -88,21 +88,6 @@ export function ExploratorySessionsPage({ currentUser, environments, locale, pro
     }
   }, [createForm.tester, currentUser?.name]);
 
-  useEffect(() => {
-    if (!canRead) {
-      return;
-    }
-    void loadSessions();
-  }, [canRead]);
-
-  useEffect(() => {
-    if (!selectedSessionId || !canRead) {
-      setDetail(null);
-      return;
-    }
-    void loadDetail(selectedSessionId);
-  }, [selectedSessionId, canRead]);
-
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview.url);
   }, [preview]);
@@ -110,23 +95,21 @@ export function ExploratorySessionsPage({ currentUser, environments, locale, pro
   const selectedSession = detail ?? sessions.find((session) => session.id === selectedSessionId) ?? null;
   const evidenceOptions = detail?.evidenceRefs ?? [];
 
-  async function loadSessions() {
+  const loadSessions = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const data = await fetchExploratorySessions({ pageSize: 50 });
       setSessions(data.items);
-      if (!selectedSessionId && data.items[0]) {
-        setSelectedSessionId(data.items[0].id);
-      }
+      setSelectedSessionId((current) => current || data.items[0]?.id || null);
     } catch (loadError) {
       setError(userFacingError(locale, loadError, "exploratoryLoadFailed"));
     } finally {
       setLoading(false);
     }
-  }
+  }, [locale]);
 
-  async function loadDetail(sessionId: string) {
+  const loadDetail = useCallback(async (sessionId: string) => {
     setDetailLoading(true);
     setError(null);
     try {
@@ -141,7 +124,19 @@ export function ExploratorySessionsPage({ currentUser, environments, locale, pro
     } finally {
       setDetailLoading(false);
     }
-  }
+  }, [locale]);
+
+  useEffect(() => {
+    if (canRead) void loadSessions();
+  }, [canRead, loadSessions]);
+
+  useEffect(() => {
+    if (!selectedSessionId || !canRead) {
+      setDetail(null);
+      return;
+    }
+    void loadDetail(selectedSessionId);
+  }, [selectedSessionId, canRead, loadDetail]);
 
   async function runAction(action: () => Promise<void>, successKey: Parameters<typeof t>[1]) {
     setActionError(null);

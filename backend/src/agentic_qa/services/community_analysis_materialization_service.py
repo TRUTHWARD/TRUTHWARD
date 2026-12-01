@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 import re
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -30,7 +30,7 @@ from agentic_qa.domain.models import (
 from agentic_qa.infra.audit import write_audit_log
 from agentic_qa.infra.trace import ensure_trace
 from agentic_qa.schemas.change_sets import RequirementChangeSetIngestRequest
-from agentic_qa.schemas.candidate_graph import CandidateBuildRequest
+from agentic_qa.schemas.candidate_graph import CandidateBuildConfig, CandidateBuildRequest
 from agentic_qa.schemas.community_analysis import CommunityAnalysisMaterializeRequest
 from agentic_qa.schemas.execution_graph import (
     CreateCanonicalPathRequest,
@@ -57,6 +57,8 @@ from agentic_qa.services.common import (
     ServiceContext,
     acquire_transaction_advisory_lock,
     canonical_hash,
+    require_json_array,
+    require_json_object,
 )
 from agentic_qa.services.coverage_readiness_service import CoverageReadinessService
 from agentic_qa.services.execution_graph_service import ExecutionGraphService
@@ -293,11 +295,11 @@ class CommunityAnalysisMaterializationService:
                 CandidateBuildRequest(
                     graphId=graph.id,
                     executionId=execution.id,
-                    config={
-                        "includeModelSuggestions": False,
-                        "maxActions": 1_000,
-                        "confidenceFloor": 0.05,
-                    },
+                    config=CandidateBuildConfig(
+                        includeModelSuggestions=False,
+                        maxActions=1_000,
+                        confidenceFloor=0.05,
+                    ),
                 ),
                 context,
             )
@@ -551,8 +553,10 @@ class CommunityAnalysisMaterializationService:
         )
         requirement_items = requirement_items[:_MAX_REQUIREMENT_NODES]
         tasks = tasks[:_MAX_EXECUTION_TASKS]
-        risk = getattr(plan.risk_level, "value", str(plan.risk_level))
-        risk = risk if risk in {"low", "medium", "high"} else "medium"
+        raw_risk = getattr(plan.risk_level, "value", str(plan.risk_level))
+        risk: Literal["low", "medium", "high"] = (
+            "low" if raw_risk == "low" else "high" if raw_risk == "high" else "medium"
+        )
         requirement_nodes: list[UUID] = []
         lock_version = version.lock_version
         for index, item in enumerate(requirement_items, start=1):
@@ -1144,7 +1148,7 @@ class CommunityAnalysisMaterializationService:
                 deduplicated=bool(result.get("deduplicated")),
                 issues=[
                     {"code": str(code), "severity": "warning"}
-                    for code in (result.get("fallback") or {}).get("reasonCodes") or []
+                    for code in require_json_array(require_json_object(result.get("fallback") or {}).get("reasonCodes") or [])
                 ],
             )
         except Exception as exc:

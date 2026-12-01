@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+from collections.abc import Mapping
 import hashlib
 import json
 from datetime import datetime, timezone
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -205,7 +207,7 @@ class AccessControlService:
         context: ServiceContext,
     ) -> dict[str, object]:
         user = self._require_user(UUID(str(approval_payload["targetUserId"])))
-        requested_change = dict(approval_payload.get("requestedChange") or {})
+        requested_change = self._requested_change(approval_payload)
         before = self._serialize_user(user)
         with traced_operation(
             self.db,
@@ -251,7 +253,7 @@ class AccessControlService:
         approval_id: UUID,
         context: ServiceContext,
     ) -> dict[str, object]:
-        requested_change = dict(approval_payload.get("requestedChange") or {})
+        requested_change = self._requested_change(approval_payload)
         role_name = self._normalize_role_name(str(requested_change["roleName"]))
         capability = self._require_capability(str(requested_change["capabilityKey"]))
         effect = str(requested_change["effect"])
@@ -299,7 +301,7 @@ class AccessControlService:
         approval_id: UUID,
         context: ServiceContext,
     ) -> dict[str, object]:
-        requested_change = dict(approval_payload.get("requestedChange") or {})
+        requested_change = self._requested_change(approval_payload)
         user = self._require_user(UUID(str(requested_change["userId"])))
         capability = self._require_capability(str(requested_change["capabilityKey"]))
         expires_at = self._parse_optional_datetime(requested_change.get("expiresAt"))
@@ -545,7 +547,14 @@ class AccessControlService:
         )
         return [{"type": "audit_log", "id": str(row.id), "action": row.action, "resourceType": row.resource_type} for row in rows]
 
-    def _resource_id(self, prefix: str, target: str, idempotency_key: str, payload: dict[str, object]) -> str:
+    @staticmethod
+    def _requested_change(payload: Mapping[str, object]) -> dict[str, Any]:
+        change = payload.get("requestedChange") or {}
+        if not isinstance(change, dict):
+            raise AccessControlConflictError("requestedChange must be an object")
+        return dict(change)
+
+    def _resource_id(self, prefix: str, target: str, idempotency_key: str, payload: Mapping[str, object]) -> str:
         fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
         return f"{prefix}:{target}:{idempotency_key}:{fingerprint}"
 

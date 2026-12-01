@@ -47,6 +47,7 @@ from agentic_qa.services.common import (
     ServiceContext,
     acquire_transaction_advisory_lock,
 )
+from agentic_qa.services.common import require_json_array, require_json_object
 
 
 class CorrectionGovernanceConflictError(ValueError):
@@ -809,7 +810,7 @@ class CorrectionGovernanceService:
         if promotion.status != "promoted":
             raise CorrectionGovernanceConflictError("only promoted Knowledge Promotion records can be superseded")
 
-        supplied_ref = dict(approval_payload.get("supersedeRef") or {})
+        supplied_ref = require_json_object(approval_payload.get("supersedeRef") or {})
         supersede_ref = {
             **supplied_ref,
             "type": supplied_ref.get("type") or "knowledge_promotion_supersede",
@@ -825,7 +826,7 @@ class CorrectionGovernanceService:
                 raise CorrectionGovernanceConflictError("replacement Knowledge Promotion cannot be the superseded record")
             supersede_ref["replacementKnowledgePromotionId"] = str(replacement.id)
 
-        evidence_refs = list(approval_payload.get("evidenceRefs") or [])
+        evidence_refs = require_json_array(approval_payload.get("evidenceRefs") or [])
         promotion.status = "superseded"
         promotion.supersede_ref = supersede_ref
         promotion.evidence_refs = self._append_refs(promotion.evidence_refs, evidence_refs)
@@ -853,7 +854,7 @@ class CorrectionGovernanceService:
             promotion.audit_refs,
             {"type": "audit_log", "id": str(audit.id), "action": "knowledge_promotion.supersede"},
         )
-        promotion.metadata_json = {**promotion.metadata_json, "supersede": dict(approval_payload.get("metadata") or {})}
+        promotion.metadata_json = {**promotion.metadata_json, "supersede": require_json_object(approval_payload.get("metadata") or {})}
         promotion.contract_snapshot = self.serialize_knowledge_promotion_contract(promotion)
         self._emit_event(
             "CorrectionGovernanceKnowledgePromotionSuperseded",
@@ -956,7 +957,7 @@ class CorrectionGovernanceService:
                 "replayExportHash": coverage_proof.replay_export_hash,
             },
         }
-        audit_refs = [{"type": "audit", "action": "knowledge_promotion.promote", "requestId": context.request_id}]
+        audit_refs: list[dict[str, object]] = [{"type": "audit", "action": "knowledge_promotion.promote", "requestId": context.request_id}]
         metadata = {
             **payload.metadata,
             "guardrailEventRefs": guardrail_refs,
@@ -1286,7 +1287,7 @@ class CorrectionGovernanceService:
                     ]
                 ),
             }
-            for item in detail["applications"]
+            for item in require_json_array(detail["applications"])
         ]
         detail["validations"] = [
             {
@@ -1299,7 +1300,7 @@ class CorrectionGovernanceService:
                     ]
                 ),
             }
-            for item in detail["validations"]
+            for item in require_json_array(detail["validations"])
         ]
         detail["rollbackRecords"] = [
             {
@@ -1312,14 +1313,14 @@ class CorrectionGovernanceService:
                     ]
                 ),
             }
-            for item in detail["rollbackRecords"]
+            for item in require_json_array(detail["rollbackRecords"])
         ]
         detail["approvals"] = [
             {
                 **item,
                 "guardrailEventRefs": list((item.get("payload") or {}).get("guardrailEventRefs") or []),
             }
-            for item in detail["approvals"]
+            for item in require_json_array(detail["approvals"])
         ]
         detail["knowledgePromotions"] = [
             {
@@ -1331,9 +1332,10 @@ class CorrectionGovernanceService:
                     ]
                 ),
             }
-            for item in detail["knowledgePromotions"]
+            for item in require_json_array(detail["knowledgePromotions"])
         ]
-        metadata = detail.get("metadata") if isinstance(detail.get("metadata"), dict) else {}
+        raw_metadata = detail.get("metadata")
+        metadata = raw_metadata if isinstance(raw_metadata, dict) else {}
         detail["auditRefs"] = self._audit_refs_for_resource("correction_proposal", proposal.id)
         detail["guardrailEventRefs"] = self._dedupe_object_refs(
             [
@@ -1351,10 +1353,10 @@ class CorrectionGovernanceService:
         detail: dict[str, object],
         capabilities: set[str],
     ) -> dict[str, dict[str, object]]:
-        applications = list(detail.get("applications") or [])
-        validations = list(detail.get("validations") or [])
-        rollbacks = list(detail.get("rollbackRecords") or [])
-        promotions = list(detail.get("knowledgePromotions") or [])
+        applications = require_json_array(detail.get("applications") or [])
+        validations = require_json_array(detail.get("validations") or [])
+        rollbacks = require_json_array(detail.get("rollbackRecords") or [])
+        promotions = require_json_array(detail.get("knowledgePromotions") or [])
         latest_application = applications[-1] if applications else None
         latest_validation = validations[-1] if validations else None
         latest_promotion = promotions[-1] if promotions else None
@@ -1451,11 +1453,11 @@ class CorrectionGovernanceService:
 
     def _proposal_replay_refs(self, detail: dict[str, object]) -> list[dict[str, object]]:
         refs: list[dict[str, object]] = []
-        for validation in detail.get("validations") or []:
+        for validation in require_json_array(detail.get("validations") or []):
             result = validation.get("result") or {}
             if isinstance(result, dict):
                 refs.extend(result.get("replayRefs") or [])
-        for promotion in detail.get("knowledgePromotions") or []:
+        for promotion in require_json_array(detail.get("knowledgePromotions") or []):
             refs.extend(promotion.get("replayRefs") or [])
         return self._dedupe_object_refs(refs)
 

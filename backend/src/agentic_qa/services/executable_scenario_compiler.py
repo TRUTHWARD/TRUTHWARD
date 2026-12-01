@@ -721,7 +721,10 @@ def _bounded_text(value: object, limit: int) -> str:
 
 def _revision(value: object) -> int:
     try:
-        revision = int(value or 1)
+        numeric = value or 1
+        if not isinstance(numeric, (int, float, str)):
+            raise TypeError("revision must be numeric")
+        revision = int(numeric)
     except (TypeError, ValueError) as exc:
         raise ExecutableScenarioError("EXECUTABLE_SCENARIO_REVISION_INVALID") from exc
     if revision < 1:
@@ -731,6 +734,8 @@ def _revision(value: object) -> int:
 
 def _confidence(value: object, default: float) -> float:
     try:
+        if not isinstance(value, (int, float, str)):
+            raise TypeError("confidence must be numeric")
         parsed = float(value)
     except (TypeError, ValueError):
         parsed = default

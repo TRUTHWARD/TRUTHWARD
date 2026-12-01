@@ -55,6 +55,6 @@ class SecurityAgent(BaseAgent):
         return AgentResult(
             result=payload,
             confidence=confidence,
-            evidence=payload["evidence"],
+            evidence=[*evidence] or ["security domain task evaluated"],
             metadata={"status": payload["category"]},
         )

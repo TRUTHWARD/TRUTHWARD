@@ -245,18 +245,21 @@ class RoutingPolicyService:
         context: ServiceContext,
     ) -> dict[str, object]:
         action = str(approval_payload.get("governanceAction") or "")
-        policy_payload = dict(approval_payload.get("policyPayload") or {})
+        raw_policy = approval_payload.get("policyPayload") or {}
+        if not isinstance(raw_policy, dict):
+            raise ValueError("policyPayload must be an object")
+        policy_payload = dict(raw_policy)
         policy_id_value = approval_payload.get("policyId")
         policy_id = UUID(str(policy_id_value)) if policy_id_value else None
         if action == "create":
-            request_payload = CreateRoutingPolicyRequest(**policy_payload)
+            request_payload = CreateRoutingPolicyRequest.model_validate(policy_payload)
             result = self.create_policy(request_payload, context, commit=False)
-            resolved_policy_id = result["id"]
+            resolved_policy_id = str(result["id"])
         elif action == "update":
             if policy_id is None:
                 raise ValueError("policyId is required")
-            request_payload = UpdateRoutingPolicyRequest(**policy_payload)
-            result = self.update_policy(policy_id, request_payload, context, commit=False)
+            update = UpdateRoutingPolicyRequest.model_validate(policy_payload)
+            result = self.update_policy(policy_id, update, context, commit=False)
             resolved_policy_id = str(policy_id)
         elif action == "delete":
             if policy_id is None:
@@ -282,6 +285,9 @@ class RoutingPolicyService:
             },
         )
         self.db.flush()
+        guardrail_refs = approval_payload.get("guardrailEventRefs") or []
+        if not isinstance(guardrail_refs, list):
+            raise ValueError("guardrailEventRefs must be a list")
         return {
             "workflow": "routing_policy_governance_action",
             "status": "applied",
@@ -289,7 +295,7 @@ class RoutingPolicyService:
             "policyId": resolved_policy_id,
             "result": result,
             "approvalRefs": [{"type": "approval", "id": str(approval_id), "state": "approved", "action": action}] if approval_id else [],
-            "guardrailEventRefs": list(approval_payload.get("guardrailEventRefs") or []),
+            "guardrailEventRefs": list(guardrail_refs),
             "auditRefs": [{"type": "audit_log", "id": str(action_audit.id), "action": action_audit.action}],
         }
 
@@ -316,9 +322,9 @@ class RoutingPolicyService:
     def _validated_routing_policy_payload(self, action: str, policy_payload: dict[str, object]) -> dict[str, object]:
         try:
             if action == "create":
-                return CreateRoutingPolicyRequest(**policy_payload).model_dump(mode="json", by_alias=True)
+                return CreateRoutingPolicyRequest.model_validate(policy_payload).model_dump(mode="json", by_alias=True)
             if action == "update":
-                return UpdateRoutingPolicyRequest(**policy_payload).model_dump(mode="json", by_alias=True, exclude_none=True)
+                return UpdateRoutingPolicyRequest.model_validate(policy_payload).model_dump(mode="json", by_alias=True, exclude_none=True)
             if action == "delete":
                 return {}
         except ValidationError as exc:

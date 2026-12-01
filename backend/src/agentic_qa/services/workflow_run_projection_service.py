@@ -27,6 +27,7 @@ from agentic_qa.domain.models import (
     TestPlanDomain,
 )
 from agentic_qa.services.common import paginate_query, paginate_result
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.execution_service import ExecutionService
 from agentic_qa.services.skill_service import SkillService
 
@@ -533,7 +534,7 @@ class WorkflowRunProjectionService:
             "domain": None,
         }
         try:
-            return list(SkillService(self.db).workflow_capability_graph(scope)["nodes"])
+            return require_json_array(SkillService(self.db).workflow_capability_graph(scope)["nodes"])
         except ValueError:
             return []
 
@@ -572,7 +573,7 @@ class WorkflowRunProjectionService:
         tasks = list(self.db.scalars(select(ExecutionTask).where(ExecutionTask.execution_id == execution.id))) if execution else []
         automated_tasks = [task for task in tasks if not task.config.get("manualSimulation")]
         manual_tasks = [task for task in tasks if task.config.get("manualSimulation")]
-        regression_suite = list(regression_plan.get("recommendedRegressionSuite") or []) if regression_plan else []
+        regression_suite = require_json_array(regression_plan.get("recommendedRegressionSuite") or []) if regression_plan else []
         return [
             {
                 "strategy": "automated",
@@ -716,7 +717,7 @@ class WorkflowRunProjectionService:
             return "pending"
         if regression_plan is None:
             return "pending"
-        suite = list(regression_plan.get("recommendedRegressionSuite") or [])
+        suite = require_json_array(regression_plan.get("recommendedRegressionSuite") or [])
         if suite:
             return "recommended"
         return "available"
@@ -743,14 +744,14 @@ class WorkflowRunProjectionService:
     def _regression_refs(self, regression_plan: dict[str, object] | None) -> dict[str, object]:
         if regression_plan is None:
             return {"executionId": None, "recommendedCaseCount": 0, "evidenceRefs": []}
-        base_ref = dict(regression_plan.get("baseRef") or {})
-        suite = list(regression_plan.get("recommendedRegressionSuite") or [])
+        base_ref = require_json_object(regression_plan.get("baseRef") or {})
+        suite = require_json_array(regression_plan.get("recommendedRegressionSuite") or [])
         return {
             "executionId": base_ref.get("executionId"),
             "planId": base_ref.get("planId"),
             "recommendedCaseCount": len(suite),
-            "evidenceRefs": list(regression_plan.get("evidenceRefs") or []),
-            "replayRefs": list(regression_plan.get("replayRefs") or []),
+            "evidenceRefs": require_json_array(regression_plan.get("evidenceRefs") or []),
+            "replayRefs": require_json_array(regression_plan.get("replayRefs") or []),
         }
 
     def _stage_governance_refs(
@@ -761,7 +762,7 @@ class WorkflowRunProjectionService:
     ) -> dict[str, object]:
         active_bindings = [
             item
-            for item in governance_status.get("activeSkillBindings", [])
+            for item in require_json_array(governance_status.get("activeSkillBindings", []))
             if isinstance(item, dict)
             and (
                 str(item.get("lifecycleStage")) == lifecycle_stage
@@ -872,7 +873,7 @@ class WorkflowRunProjectionService:
     def _serialize_regression_plan(self, regression_plan: dict[str, object] | None) -> dict[str, object] | None:
         if regression_plan is None:
             return None
-        suite = list(regression_plan.get("recommendedRegressionSuite") or [])
+        suite = require_json_array(regression_plan.get("recommendedRegressionSuite") or [])
         return {
             "schemaVersion": regression_plan.get("schemaVersion"),
             "baseRef": regression_plan.get("baseRef"),

@@ -58,6 +58,7 @@ from agentic_qa.schemas.scm_pr import (
     RequirementMatch,
     RequirementMatchCandidate,
     RequirementMatchReason,
+    RequirementMatchReasonDetails,
     RequirementMatchSnapshot,
     ScmRef,
     WebhookEnvelope,
@@ -716,7 +717,7 @@ class ScmPrContextService:
                         layer="explicit",
                         explanationKey="requirementMatch.reason.explicitNotFound",
                         evidenceRefs=[ScmRef.model_validate(item) for item in evidence],
-                        details={"matchMethod": "explicit_reference", "explicitSources": explicit_sources},
+                        details=RequirementMatchReasonDetails.model_validate({"matchMethod": "explicit_reference", "explicitSources": explicit_sources}),
                     )],
                     evidenceRefs=[ScmRef.model_validate(item) for item in evidence],
                     modelInvocationRef=None,
@@ -1651,11 +1652,11 @@ class ScmPrContextService:
     ) -> RequirementMatchCandidate:
         refs = [ScmRef.model_validate(item) for item in evidence]
         if details is None:
-            details = {
+            match_method = {
                 "explicit_reference": "explicit_reference",
                 "ai_suggestion": "ai_suggestion",
             }.get(source)
-            details = {"matchMethod": details} if details else None
+            details = {"matchMethod": match_method} if match_method else None
         return RequirementMatchCandidate.model_validate(
             {
                 "requirementId": entry.requirement_id,

@@ -189,9 +189,11 @@ class ChangeSetQueryService:
             ):
                 raise ChangeSetError("CHANGE_REQUIREMENT_SOURCE_MISMATCH")
             versions[version_id] = _requirement_item_map(version.requirements or [])
+            # Historical JSON rows can contain structured requirement entries.
+            raw_requirements: list[object] = list(version.requirements or [])
             explicit_ids[version_id] = {
                 str(raw.get("id") or raw.get("requirementItemId"))
-                for raw in version.requirements or []
+                for raw in raw_requirements
                 if isinstance(raw, dict) and (raw.get("id") or raw.get("requirementItemId"))
             }
         items = list(

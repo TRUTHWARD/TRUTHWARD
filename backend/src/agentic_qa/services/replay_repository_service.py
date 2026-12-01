@@ -25,6 +25,7 @@ from agentic_qa.infra.settings import get_settings
 from agentic_qa.schemas.contracts import validate_contract
 from agentic_qa.services.approval_service import ApprovalService
 from agentic_qa.services.common import ServiceContext, paginate_query, paginate_result
+from agentic_qa.services.common import require_json_object
 from agentic_qa.services.observability_service import ObservabilityService
 
 
@@ -269,9 +270,11 @@ class ReplayRepositoryService:
 
     def execute_approved_governance_policy_update(self, *, approval_payload: dict[str, object], approval_id: UUID, context: ServiceContext) -> dict[str, object]:
         policy = self._policy_record(create=True)
+        if policy is None:
+            raise ReplayRepositoryConflictError("replay governance policy could not be created")
         policy.approval_mode = str(approval_payload["approvalMode"])
         policy.threshold_level = str(approval_payload.get("thresholdLevel") or "high")
-        policy.policy_rules = dict(approval_payload.get("policyRules") or {})
+        policy.policy_rules = require_json_object(approval_payload.get("policyRules") or {})
         policy.updated_by = context.user.id
         audit = write_audit_log(
             self.db,
@@ -1290,7 +1293,7 @@ class ReplayRepositoryService:
         policy = self.governance_policy()
         approval_mode = str(policy["approvalMode"])
         threshold_level = str(policy["thresholdLevel"])
-        policy_rules = dict(policy.get("policyRules") or {})
+        policy_rules = require_json_object(policy.get("policyRules") or {})
         system_hard_rule = risk_level == "high" or action in {
             "retention.purge",
             "retention.set_legal_hold",
@@ -1338,7 +1341,8 @@ class ReplayRepositoryService:
         }
 
     def _record_mutation_guardrail(self, context: ServiceContext, *, resource_id: str, action: str, payload: dict[str, object]) -> list[dict[str, object]]:
-        policy_outcome = payload.get("policyOutcome") if isinstance(payload.get("policyOutcome"), dict) else {}
+        raw_outcome = payload.get("policyOutcome")
+        policy_outcome = raw_outcome if isinstance(raw_outcome, dict) else {}
         guardrail_context = GuardrailContext(
             trace_id=context.trace_id,
             request_id=context.request_id,

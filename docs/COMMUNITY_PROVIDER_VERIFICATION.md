@@ -2,7 +2,22 @@
 
 ## English
 
-**Last recorded exact candidate verification: local Ollama 0.11.10 with `qwen2.5:0.5b`.**
+**Latest exact candidate verification (2026-11-24): hosted DeepSeek `deepseek-flash` via `openai_compatible`.**
+
+The frozen source commit is `5592eb08af44741a991bef34610375d328244e64`, archive SHA-256
+`b458f10df8e7f59ce9c8fba6ac480be59b475b1783dac57d0f3619881e8fa38c`.
+An isolated, canonically migrated PostgreSQL deployment passed scoped model configuration,
+live health, a business execution with pinned Chromium, two persisted live/completed model
+invocations without fallback, RunnerAgent model linkage, unauthorized model-read rejection,
+and model/execution/evidence persistence after restarting the API. Only the model configuration
+was added to the owner's existing live project; all test executions used disposable databases.
+See the [exact acceptance receipt](../release/oss/evidence/5592eb0/provider_core_regression_20261124.json).
+This verifies that specific Provider/model path, not model quality, billing, capacity,
+other hosted Providers or the full release matrix.
+
+### Historical local Provider verification (2026-09-05)
+
+**Historical exact candidate: local Ollama 0.11.10 with `qwen2.5:0.5b`.**
 
 On 2026-09-05, an isolated Ubuntu 24.04 environment installed the exact clean source
 bundle for commit `701bd58112eb7baa3f3ddf383a281dacd2905982` (bundle SHA-256
@@ -43,7 +58,21 @@ raw Provider responses, or private configuration files with the report.
 
 ## 简体中文
 
-**最近一次精确候选验证：本地 Ollama 0.11.10 与 `qwen2.5:0.5b`。**
+**最近一次精确候选验证（2026-11-24）：通过 `openai_compatible` 接入托管 DeepSeek `deepseek-flash`。**
+
+源码 commit 为 `5592eb08af44741a991bef34610375d328244e64`，归档 SHA-256 为
+`b458f10df8e7f59ce9c8fba6ac480be59b475b1783dac57d0f3619881e8fa38c`。
+独立空 PostgreSQL 与正式迁移下，范围配置、live 健康检查、固定 Chromium 业务执行、
+两条无 fallback 的持久化 live/completed 模型调用、RunnerAgent 模型关联、越权模型
+读取拒绝及 API 重启后的模型/执行/证据持久性均通过。正式项目只增加模型配置，
+测试执行均位于可丢弃的隔离数据库。详见
+[精确验收记录](../release/oss/evidence/5592eb0/provider_core_regression_20261124.json)。
+结果只验证该 Provider/模型业务路径，不代表模型质量、费用、容量、其他托管 Provider
+或完整发布矩阵已验证。
+
+### 历史本地 Provider 验证（2026-09-05）
+
+**历史精确候选：本地 Ollama 0.11.10 与 `qwen2.5:0.5b`。**
 
 2026-09-05，在 Ubuntu 24.04 隔离环境中安装并验证了 commit
 `701bd58112eb7baa3f3ddf383a281dacd2905982` 的精确 clean source bundle

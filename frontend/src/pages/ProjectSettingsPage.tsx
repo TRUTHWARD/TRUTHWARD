@@ -97,7 +97,7 @@ export function ProjectSettingsPage({
       });
       void onLoadMembers(selectedProject.id);
     }
-  }, [selectedProject?.id]);
+  }, [selectedProject, onLoadMembers]);
 
   useEffect(() => {
     if (!IS_OSS_PROFILE || !canManageMembers) return;

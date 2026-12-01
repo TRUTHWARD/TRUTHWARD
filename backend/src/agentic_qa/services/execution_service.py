@@ -100,6 +100,7 @@ from agentic_qa.services.common import (
     paginate_query,
     paginate_result,
 )
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.gate_evaluator import GATE_EVALUATOR_VERSION, GateEvaluator
 from agentic_qa.services.gate_input_assembler import GateInputAssembler
 from agentic_qa.services.executable_scenario_compiler import (
@@ -704,7 +705,7 @@ class ExecutionService(SelectiveReplayQueryService):
                 affected_case_ids.add(str(task.id))
 
         requirement_change = self._requirement_change_context(execution, tasks)
-        changed_asset_ids = set(requirement_change["changedAssetIds"])
+        changed_asset_ids = set(require_json_array(requirement_change["changedAssetIds"]))
         for task in tasks:
             asset_id = str(task.config.get("assetId") or "")
             if (
@@ -777,7 +778,7 @@ class ExecutionService(SelectiveReplayQueryService):
                     }
                     for finding in findings
                 ]
-                + requirement_change["evidenceRefs"],
+                + require_json_array(requirement_change["evidenceRefs"]),
                 "replayRefs": [{"type": "execution", "id": str(execution.id)}],
                 "metadata": {
                     "taskCount": len(tasks),
@@ -866,7 +867,7 @@ class ExecutionService(SelectiveReplayQueryService):
         runtime_context,
         request: dict[str, object],
     ) -> dict[str, object]:
-        payload = dict(request.get("payload") or {})
+        payload = require_json_object(request.get("payload") or {})
         baseline_plan = dict(payload.get("baselinePlan") or {})
         return {
             "result": {
@@ -1396,7 +1397,7 @@ class ExecutionService(SelectiveReplayQueryService):
                 reason_refs.setdefault(reason, []).extend(refs)
 
         conservative = conservative_plan
-        for case in conservative.get("recommendedRegressionSuite", []):
+        for case in require_json_array(conservative.get("recommendedRegressionSuite", [])):
             conservative_task = task_by_id.get(str(case.get("caseId")))
             if conservative_task is None:
                 continue
@@ -1450,7 +1451,7 @@ class ExecutionService(SelectiveReplayQueryService):
 
         if fallback_reasons:
             fallback_candidates: dict[str, dict[str, Any]] = {}
-            for case in conservative.get("recommendedRegressionSuite", []):
+            for case in require_json_array(conservative.get("recommendedRegressionSuite", [])):
                 conservative_task = task_by_id.get(str(case.get("caseId")))
                 if conservative_task is None:
                     continue
@@ -2057,7 +2058,7 @@ class ExecutionService(SelectiveReplayQueryService):
     ) -> list[dict[str, object]]:
         refs = [
             item
-            for item in regression.get("evidenceRefs", [])
+            for item in require_json_array(regression.get("evidenceRefs", []))
             if item.get("taskId") in {None, str(task_id)}
         ]
         return self._normalize_replay_refs(refs)
@@ -4031,7 +4032,7 @@ class ExecutionService(SelectiveReplayQueryService):
         selection_provided = raw_selected_scenario_ids is not None
         selected_scenario_ids = [
             str(item)
-            for item in (raw_selected_scenario_ids or [])
+            for item in require_json_array(raw_selected_scenario_ids or [])
             if str(item).strip()
         ]
         plan_source_fingerprint = (
@@ -4076,12 +4077,12 @@ class ExecutionService(SelectiveReplayQueryService):
                 if set(selected_scenario_ids) - available_scenario_ids:
                     raise ExecutableScenarioError("EXECUTABLE_SCENARIO_SELECTION_INVALID")
             for index, task_spec in enumerate(execution_plan.tasks):
-                domain = TestDomain(str(task_spec["domain"]))
-                should_run = options.get(f"run{domain.value.capitalize()}", True)
+                task_domain = TestDomain(str(task_spec["domain"]))
+                should_run = options.get(f"run{task_domain.value.capitalize()}", True)
                 if not should_run:
                     continue
                 if (
-                    domain == TestDomain.FUNCTIONAL
+                    task_domain == TestDomain.FUNCTIONAL
                     and selection_provided
                     and not selected_scenario_ids
                     and isinstance(task_spec.get("executableScenario"), dict)
@@ -4098,7 +4099,7 @@ class ExecutionService(SelectiveReplayQueryService):
                         execution_plan.requirement_scope,
                     ),
                 }
-                if domain == TestDomain.FUNCTIONAL and isinstance(
+                if task_domain == TestDomain.FUNCTIONAL and isinstance(
                     task_spec.get("executableScenario"), dict
                 ):
                     scenario = dict(task_spec["executableScenario"])
@@ -4119,14 +4120,14 @@ class ExecutionService(SelectiveReplayQueryService):
                     ExecutionTask(
                         id=uuid4(),
                         execution_id=execution_id,
-                        domain=domain,
-                        task_type=str(task_spec.get("taskType") or f"{domain.value}.generated"),
+                        domain=task_domain,
+                        task_type=str(task_spec.get("taskType") or f"{task_domain.value}.generated"),
                         runner=runner,
                         status=TaskStatus.QUEUED,
                         stage=ExecutionStage.PREPARE,
                         priority=index + 1,
                         config=build_task_config(
-                            domain,
+                            task_domain,
                             runner,
                             task_config,
                         ),
@@ -4999,8 +5000,8 @@ class ExecutionService(SelectiveReplayQueryService):
                 action_id=str(semantic_action["actionId"]),
                 action_type=str(semantic_action["actionType"]),
                 semantic_action=semantic_action,
-                locator_strategy=dict(semantic_action.get("locatorStrategy", {})),
-                fallback_policy=dict(semantic_action.get("fallbackPolicy", {})),
+                locator_strategy=require_json_object(semantic_action.get("locatorStrategy", {})),
+                fallback_policy=require_json_object(semantic_action.get("fallbackPolicy", {})),
                 candidate_locators=[],
                 chosen_locator={},
                 confidence=Decimal("0"),
@@ -5060,8 +5061,8 @@ class ExecutionService(SelectiveReplayQueryService):
                 action_id=str(semantic_action["actionId"]),
                 action_type=str(semantic_action["actionType"]),
                 semantic_action=semantic_action,
-                locator_strategy=dict(semantic_action.get("locatorStrategy", {})),
-                fallback_policy=dict(semantic_action.get("fallbackPolicy", {})),
+                locator_strategy=require_json_object(semantic_action.get("locatorStrategy", {})),
+                fallback_policy=require_json_object(semantic_action.get("fallbackPolicy", {})),
                 candidate_locators=[],
                 chosen_locator={},
                 confidence=Decimal("0"),
@@ -5193,8 +5194,8 @@ class ExecutionService(SelectiveReplayQueryService):
             action_id=str(semantic_action["actionId"]),
             action_type=str(semantic_action["actionType"]),
             semantic_action=semantic_action,
-            locator_strategy=dict(semantic_action.get("locatorStrategy", {})),
-            fallback_policy=dict(semantic_action.get("fallbackPolicy", {})),
+            locator_strategy=require_json_object(semantic_action.get("locatorStrategy", {})),
+            fallback_policy=require_json_object(semantic_action.get("fallbackPolicy", {})),
             candidate_locators=candidate_locators,
             chosen_locator=chosen_locator,
             confidence=confidence,
@@ -5278,18 +5279,18 @@ class ExecutionService(SelectiveReplayQueryService):
             "schemaVersion": str(configured.get("schemaVersion") or "phase7.v1"),
             "actionId": action_id,
             "actionType": str(configured.get("actionType") or "assert_visible"),
-            "semanticTarget": dict(configured.get("semanticTarget") or {}),
-            "targetHints": dict(configured.get("targetHints") or {}),
-            "locatorStrategy": dict(
+            "semanticTarget": require_json_object(configured.get("semanticTarget") or {}),
+            "targetHints": require_json_object(configured.get("targetHints") or {}),
+            "locatorStrategy": require_json_object(
                 configured.get("locatorStrategy")
                 or {"primary": "dom", "fallback": ["accessibility", "vision", "ocr"]}
             ),
-            "fallbackPolicy": dict(
+            "fallbackPolicy": require_json_object(
                 configured.get("fallbackPolicy") or {"allowCoordinateClick": False}
             ),
-            "assertionIntent": dict(configured.get("assertionIntent") or {}),
+            "assertionIntent": require_json_object(configured.get("assertionIntent") or {}),
             "riskLevel": str(configured.get("riskLevel") or RiskLevel.MEDIUM.value),
-            "policyRefs": list(configured.get("policyRefs") or []),
+            "policyRefs": require_json_array(configured.get("policyRefs") or []),
         }
 
     def _visual_policy_snapshot(self, task: ExecutionTask) -> dict[str, float]:
@@ -5337,11 +5338,8 @@ class ExecutionService(SelectiveReplayQueryService):
         execution: Execution,
         context: ServiceContext,
     ) -> GuardrailResult:
-        redaction_config = (
-            task.config.get("visualRedaction")
-            if isinstance(task.config.get("visualRedaction"), dict)
-            else {}
-        )
+        raw_redaction_config = task.config.get("visualRedaction")
+        redaction_config = raw_redaction_config if isinstance(raw_redaction_config, dict) else {}
         blocked = bool(
             task.config.get("simulateVisualRedactionFailure")
             or redaction_config.get("status") == "blocked"
@@ -5463,13 +5461,11 @@ class ExecutionService(SelectiveReplayQueryService):
         return self._dedupe_candidate_locators(candidates)
 
     def _ordered_locator_sources(self, semantic_action: dict[str, object]) -> list[str]:
-        strategy = (
-            semantic_action.get("locatorStrategy")
-            if isinstance(semantic_action.get("locatorStrategy"), dict)
-            else {}
-        )
+        raw_strategy = semantic_action.get("locatorStrategy")
+        strategy = raw_strategy if isinstance(raw_strategy, dict) else {}
         primary = str(strategy.get("primary") or "dom").lower()
-        fallback = strategy.get("fallback") if isinstance(strategy.get("fallback"), list) else []
+        raw_fallback = strategy.get("fallback")
+        fallback = raw_fallback if isinstance(raw_fallback, list) else []
         ordered: list[str] = []
         for item in [primary, *fallback]:
             normalized = str(item).lower()
@@ -5558,11 +5554,8 @@ class ExecutionService(SelectiveReplayQueryService):
         output_confidence = self._bounded_confidence(
             vision_output.get("targetMatchConfidence", 0.0)
         )
-        bounding_boxes = (
-            vision_output.get("boundingBoxes", [])
-            if isinstance(vision_output.get("boundingBoxes"), list)
-            else []
-        )
+        raw_bounding_boxes = vision_output.get("boundingBoxes")
+        bounding_boxes = raw_bounding_boxes if isinstance(raw_bounding_boxes, list) else []
         for index, box in enumerate(bounding_boxes):
             if not isinstance(box, dict):
                 continue
@@ -5616,11 +5609,8 @@ class ExecutionService(SelectiveReplayQueryService):
                     ),
                 }
             )
-        for item in (
-            vision_output.get("recognizedText", [])
-            if isinstance(vision_output.get("recognizedText"), list)
-            else []
-        ):
+        raw_recognized_text = vision_output.get("recognizedText")
+        for item in raw_recognized_text if isinstance(raw_recognized_text, list) else []:
             if not isinstance(item, dict) or not item.get("text"):
                 continue
             candidates.append(
@@ -5675,7 +5665,7 @@ class ExecutionService(SelectiveReplayQueryService):
         chosen = max(
             candidates,
             key=lambda item: (
-                float(item.get("confidence", 0.0) or 0.0),
+                self._bounded_confidence(item.get("confidence", 0.0)),
                 priority.get(str(item.get("kind")), 0),
             ),
         )
@@ -5710,11 +5700,8 @@ class ExecutionService(SelectiveReplayQueryService):
         risk_level: RiskLevel,
         guardrail_blocked: bool,
     ) -> tuple[bool, list[str]]:
-        fallback_policy = (
-            semantic_action.get("fallbackPolicy")
-            if isinstance(semantic_action.get("fallbackPolicy"), dict)
-            else {}
-        )
+        raw_fallback_policy = semantic_action.get("fallbackPolicy")
+        fallback_policy = raw_fallback_policy if isinstance(raw_fallback_policy, dict) else {}
         denials: list[str] = []
         if fallback_policy.get("allowCoordinateClick") is not True:
             denials.append("allowCoordinateClick is false by default")
@@ -5743,11 +5730,8 @@ class ExecutionService(SelectiveReplayQueryService):
         coordinate_click_allowed: bool,
         coordinate_click_denials: list[str],
     ) -> GuardrailResult:
-        fallback_policy = (
-            semantic_action.get("fallbackPolicy")
-            if isinstance(semantic_action.get("fallbackPolicy"), dict)
-            else {}
-        )
+        raw_fallback_policy = semantic_action.get("fallbackPolicy")
+        fallback_policy = raw_fallback_policy if isinstance(raw_fallback_policy, dict) else {}
         coordinate_click_requested = fallback_policy.get("allowCoordinateClick") is True
         decision = (
             GuardrailDecision.WARN
@@ -5868,6 +5852,8 @@ class ExecutionService(SelectiveReplayQueryService):
         return list(value) if isinstance(value, list) else []
 
     def _bounded_confidence(self, value: object) -> float:
+        if not isinstance(value, (int, float, str)):
+            return 0.0
         try:
             confidence = float(value or 0.0)
         except (TypeError, ValueError):
@@ -5892,11 +5878,11 @@ class ExecutionService(SelectiveReplayQueryService):
                     execution,
                     task,
                     ArtifactType.VISION_ANNOTATION,
-                    semantic_action["actionId"],
+                    str(semantic_action["actionId"]),
                     "vision-annotation.json",
                     "redacted vision resolver output for visual grounding",
                     {
-                        "boundingBoxCount": len(vision_output.get("boundingBoxes", [])),
+                        "boundingBoxCount": len(require_json_array(vision_output.get("boundingBoxes", []))),
                         "riskSignals": vision_output.get("riskSignals", []),
                         "reasoningEvidenceRefs": vision_output.get("reasoningEvidenceRefs", []),
                     },
@@ -5908,10 +5894,10 @@ class ExecutionService(SelectiveReplayQueryService):
                     execution,
                     task,
                     ArtifactType.OCR_OUTPUT,
-                    semantic_action["actionId"],
+                    str(semantic_action["actionId"]),
                     "ocr-output.json",
                     "redacted OCR output for visual grounding",
-                    {"recognizedTextCount": len(vision_output.get("recognizedText", []))},
+                    {"recognizedTextCount": len(require_json_array(vision_output.get("recognizedText", [])))},
                 )
             )
         return artifacts

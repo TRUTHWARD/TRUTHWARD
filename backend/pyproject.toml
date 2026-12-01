@@ -13,7 +13,7 @@ dependencies = [
   "fastapi>=0.116.0,<1.0.0",
   "httpx>=0.28.0,<1.0.0",
   "onnxruntime>=1.20.0,<2.0.0",
-  "Pillow>=11.0.0,<13.0.0",
+  "Pillow>=13.0.0,<14.0.0",
   "pypdf>=6.15.0,<7.0.0",
   "pypdfium2>=4.30.0,<6.0.0",
   "psycopg[binary]>=3.2.0,<4.0.0",
@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+s3 = ["boto3>=1.44.0,<2.0.0"]
 dev = [
   "diff-cover>=9.2.0,<10.0.0",
   "httpx2>=2.0.0,<3.0.0",

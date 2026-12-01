@@ -146,6 +146,8 @@ export function RequirementIntakePage({ connectorBindings, currentUser, environm
   const [draft, setDraft] = useState<RequirementIntakeDraft | null>(null);
   const [preview, setPreview] = useState<RequirementIntakePreview | null>(null);
   const [selectedRequirementItemIds, setSelectedRequirementItemIds] = useState<string[]>([]);
+  const initializedPreviewId = useRef<string | null>(null);
+  const initializedBatchSources = useRef("");
   const [confirmedPipeline, setConfirmedPipeline] = useState<RequirementPipelineState | null>(null);
   const [batchForm, setBatchForm] = useState({
     name: "",
@@ -179,25 +181,34 @@ export function RequirementIntakePage({ connectorBindings, currentUser, environm
     )),
     [connectorBindings, form.environmentId, form.projectId],
   );
-  const libraryItems = libraryProjection?.items ?? [];
+  const libraryItems = useMemo(() => libraryProjection?.items ?? [], [libraryProjection?.items]);
   const workbenchItems = useMemo(
     () => libraryItemsForView(libraryItems, activeWorkbenchView),
     [activeWorkbenchView, libraryItems],
   );
   const selectedRequirementItemCount = selectedRequirementItemIds.length;
-  const pendingBatchSources = activeBatch?.sources.filter((source) => source.status === "pending_confirm") ?? [];
+  const pendingBatchSources = useMemo(
+    () => activeBatch?.sources.filter((source) => source.status === "pending_confirm") ?? [],
+    [activeBatch?.sources],
+  );
 
   useEffect(() => {
+    const previewId = preview?.previewId ?? null;
+    if (initializedPreviewId.current === previewId) return;
+    initializedPreviewId.current = previewId;
     if (!preview) {
       setSelectedRequirementItemIds([]);
       return;
     }
     setSelectedRequirementItemIds(preview.requirementItems.filter((item) => item.selectedByDefault).map((item) => item.itemId));
-  }, [preview?.previewId]);
+  }, [preview]);
 
   useEffect(() => {
+    const selectionKey = JSON.stringify(pendingBatchSources.map((source) => source.batchSourceId));
+    if (initializedBatchSources.current === selectionKey) return;
+    initializedBatchSources.current = selectionKey;
     setSelectedBatchSourceIds(pendingBatchSources.map((source) => source.batchSourceId));
-  }, [activeBatch?.batchId, activeBatch?.status]);
+  }, [pendingBatchSources]);
 
   useEffect(() => {
     let cancelled = false;

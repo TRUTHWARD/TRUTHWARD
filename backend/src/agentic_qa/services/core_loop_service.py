@@ -347,13 +347,23 @@ class CoreLoopService:
             )
         )
         self._sync_functional_assets_from_plan(self._require_plan(plan_id), assets)
-        issues = [*list(coverage_map.get("weakCoverageAreas", [])), *list(coverage_map.get("duplicateCoverageAreas", []))]
+        weak_areas = coverage_map.get("weakCoverageAreas", [])
+        duplicate_areas = coverage_map.get("duplicateCoverageAreas", [])
+        if not isinstance(weak_areas, list) or not isinstance(duplicate_areas, list):
+            raise ValueError("coverage areas must be lists")
+        issues = [*weak_areas, *duplicate_areas]
         case_count = len([asset for asset in assets if asset.asset_type == "test_case"])
-        requirement_coverage = float(coverage_map.get("requirementCoverage", 0.0))
+        raw_coverage = coverage_map.get("requirementCoverage", 0.0)
+        if not isinstance(raw_coverage, (int, float, str)):
+            raise ValueError("requirement coverage must be numeric")
+        requirement_coverage = float(raw_coverage)
         if case_count == 0:
             issues.append({"type": "missing_test_cases", "message": "no executable test cases generated"})
         status = "approved" if requirement_coverage >= 0.9 and not issues and case_count > 0 else "needs_review"
-        confidence = min(float(coverage_map.get("coverageConfidence", 0.0)), 1.0)
+        raw_confidence = coverage_map.get("coverageConfidence", 0.0)
+        if not isinstance(raw_confidence, (int, float, str)):
+            raise ValueError("coverage confidence must be numeric")
+        confidence = min(float(raw_confidence), 1.0)
         if existing is not None:
             existing_issue_hash = self._content_hash(existing.issues)
             current_issue_hash = self._content_hash(issues)
@@ -902,7 +912,7 @@ class CoreLoopService:
             raise ValueError("test plan not found")
         return row
 
-    def _content_hash(self, payload: dict[str, object]) -> str:
+    def _content_hash(self, payload: object) -> str:
         encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         return f"sha256:{hashlib.sha256(encoded).hexdigest()}"
 

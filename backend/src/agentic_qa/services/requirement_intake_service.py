@@ -10,7 +10,7 @@ import socket
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from uuid import UUID, uuid4
 
@@ -56,6 +56,8 @@ from agentic_qa.services.common import (
     ServiceContext,
     acquire_transaction_advisory_lock,
     session_advisory_lock,
+    require_json_object,
+    require_json_array,
 )
 from agentic_qa.services.orchestrator_service import OrchestratorService
 from agentic_qa.services.scope_service import ScopeAuthorizationError, ScopeAuthorizationService
@@ -215,6 +217,12 @@ class PreviewExtraction:
     source_line_spans: list[tuple[int, int]] | None = None
 
 
+class UploadBatchFile(TypedDict):
+    fileName: str
+    contentType: str | None
+    payload: bytes
+
+
 class RequirementIntakeDuplicateError(ValueError):
     code = "REQUIREMENT_INTAKE_DUPLICATE"
 
@@ -361,7 +369,7 @@ class RequirementIntakeService:
         self,
         *,
         name: str,
-        files: list[dict[str, object]],
+        files: list[UploadBatchFile],
         source_ref: str | None,
         environment: str,
         project_id: UUID | None,
@@ -397,7 +405,7 @@ class RequirementIntakeService:
         self,
         *,
         name: str,
-        files: list[dict[str, object]],
+        files: list[UploadBatchFile],
         source_ref: str | None,
         environment: str,
         project_id: UUID | None,
@@ -446,7 +454,7 @@ class RequirementIntakeService:
         self,
         *,
         name: str,
-        files: list[dict[str, object]],
+        files: list[UploadBatchFile],
         source_ref: str | None,
         environment: str,
         project_id: UUID | None,
@@ -653,7 +661,7 @@ class RequirementIntakeService:
             )
             try:
                 result = self.confirm_preview(source.preview_id, context, confirm_payload)
-                preview_payload = dict(result.get("preview") or {})
+                preview_payload = require_json_object(result.get("preview") or {})
                 source = self._require_batch_source(batch.id, source.id)
                 source.status = "confirmed"
                 source.linked_requirement_version_id = self._optional_uuid(preview_payload.get("linkedRequirementVersionId"))
@@ -789,14 +797,14 @@ class RequirementIntakeService:
             source.preview_id = UUID(str(preview["previewId"]))
             source.status = "pending_confirm"
             source.error_message = None
-            source.artifact_refs = list(preview.get("artifactRefs") or draft.get("artifactRefs") or [])
-            source.evidence_refs = list(preview.get("evidenceRefs") or draft.get("evidenceRefs") or [])
+            source.artifact_refs = require_json_array(preview.get("artifactRefs") or draft.get("artifactRefs") or [])
+            source.evidence_refs = require_json_array(preview.get("evidenceRefs") or draft.get("evidenceRefs") or [])
             source.metadata_json = {
                 **dict(source.metadata_json or {}),
                 "request": self._safe_source_request(payload),
                 "draftId": str(draft["draftId"]),
                 "previewId": str(preview["previewId"]),
-                "requirementItemCount": len(list(preview.get("requirementItems") or [])),
+                "requirementItemCount": len(require_json_array(preview.get("requirementItems") or [])),
                 "processedAt": datetime.now(timezone.utc).isoformat(),
             }
             source.updated_by = context.user.id
@@ -845,8 +853,8 @@ class RequirementIntakeService:
                 },
                 context=context,
             )
-            draft = dict(result.get("draft") or {})
-            preview = dict(result.get("preview") or {})
+            draft = require_json_object(result.get("draft") or {})
+            preview = require_json_object(result.get("preview") or {})
             source = self._require_batch_source(batch.id, source.id)
             source.draft_id = UUID(str(draft["draftId"]))
             source.preview_id = UUID(str(preview["previewId"]))
@@ -1395,7 +1403,7 @@ class RequirementIntakeService:
                 "externalDocumentId": external_document_id,
                 "sourceUri": connector_document.source_uri,
             }
-            connector_call_refs = [
+            connector_call_refs: list[dict[str, object]] = [
                 {
                     "type": "connector_call",
                     "ref": connector_result.connector_call_ref,
@@ -2133,7 +2141,7 @@ class RequirementIntakeService:
             selection_mode=selection_mode,
             request_metadata=safe_confirm_metadata,
         )
-        pipeline_payload = RequirementPipelineRequest(**pipeline_payload_dict)
+        pipeline_payload = RequirementPipelineRequest.model_validate(pipeline_payload_dict)
         pipeline = OrchestratorService(self.db).run_requirement_pipeline(pipeline_payload, context)
         preview = self._require_preview(preview.id)
         draft = self._require_draft(draft.id)
@@ -2880,7 +2888,7 @@ class RequirementIntakeService:
             {
                 "connectorBindingId": str(connector_binding_id),
                 "connectorType": binding_snapshot.get("connectorName"),
-                "scope": dict(binding_snapshot.get("scope") or {}),
+                "scope": require_json_object(binding_snapshot.get("scope") or {}),
                 "bindingRevision": 1,
                 # The source refs are deliberately supplied only to the
                 # allowlist builder, which drops them before persistence.

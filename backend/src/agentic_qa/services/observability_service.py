@@ -5,6 +5,7 @@ import hashlib
 import json
 from collections import Counter
 from datetime import datetime, timedelta, timezone
+from typing import NotRequired, TypedDict
 from uuid import UUID, uuid4
 
 from sqlalchemy import String, cast, func, or_, select
@@ -63,6 +64,7 @@ from agentic_qa.runtime.qa_harness.context_builder import validate_context_envel
 from agentic_qa.schemas.contracts import ContractValidationError, validate_contract
 from agentic_qa.services.approval_service import ApprovalService
 from agentic_qa.services.common import ServiceContext, paginate_query, paginate_result
+from agentic_qa.services.common import require_json_array, require_json_object
 from agentic_qa.services.correction_governance_service import CorrectionGovernanceService
 from agentic_qa.services.traceability_service import TraceabilityService
 
@@ -73,6 +75,30 @@ class AuditRetentionConflictError(ValueError):
 
 class ReplayExportIntegrityError(ValueError):
     """Raised when an imported or persisted Replay Export fails hash validation."""
+
+
+class SkillQualityRow(TypedDict):
+    skillId: str
+    invocations: int
+    completed: int
+    failed: int
+    evidenceLinked: int
+    failureReasons: list[str]
+    successRate: NotRequired[float]
+    evidenceRate: NotRequired[float]
+
+
+class ModelQualityRow(TypedDict):
+    model: str
+    provider: str | None
+    invocations: int
+    success: int
+    failures: int
+    totalTokens: int
+    totalCost: float
+    latencySamples: NotRequired[list[int]]
+    successRate: NotRequired[float]
+    latencyP95Ms: NotRequired[float | None]
 
 
 class ObservabilityService:
@@ -746,7 +772,7 @@ class ObservabilityService:
                 "replay_export.persist",
                 "replay_export",
                 export_id,
-                request_id,
+                request_id or "",
                 audit_trace_id,
                 {"executionId": str(execution_id), "exportPayloadHash": export_payload_hash},
                 execution_id=execution_id,
@@ -991,8 +1017,8 @@ class ObservabilityService:
             storage_ref=external_storage_ref or export.get("storageRef"),
             export_artifact_ref=export.get("exportArtifactRef"),
             redaction_status=str(export["redactionStatus"]),
-            trace_refs=[str(item) for item in export.get("traceRefs", [])],
-            audit_refs=list(export.get("auditRefs", [])),
+            trace_refs=[str(item) for item in require_json_array(export.get("traceRefs", []))],
+            audit_refs=require_json_array(export.get("auditRefs", [])),
             payload=stored_payload,
             request_id=str(export.get("requestId") or "") or None,
             created_by=actor_id,
@@ -1608,8 +1634,8 @@ class ObservabilityService:
         if resource_id:
             audit_statement = audit_statement.where(AuditLog.resource_id == resource_id)
         audit_logs = list(self.db.scalars(audit_statement))
-        for log in audit_logs:
-            item = self.serialize_structured_audit_log(log)
+        for audit_log in audit_logs:
+            item = self.serialize_structured_audit_log(audit_log)
             if self._matches_log_filter(item, normalized_level, normalized_component):
                 items.append(item)
 
@@ -1628,10 +1654,10 @@ class ObservabilityService:
         candidate_export = self.export_execution_replay(
             candidate_execution_id, request_id=request_id, persist=False
         )
-        baseline_metrics = self.observability_metrics(baseline_execution_id)["metrics"]
-        candidate_metrics = self.observability_metrics(candidate_execution_id)["metrics"]
-        baseline_replay = baseline_export["replay"]
-        candidate_replay = candidate_export["replay"]
+        baseline_metrics = [require_json_object(item) for item in require_json_array(self.observability_metrics(baseline_execution_id)["metrics"])]
+        candidate_metrics = [require_json_object(item) for item in require_json_array(self.observability_metrics(candidate_execution_id)["metrics"])]
+        baseline_replay = require_json_object(baseline_export["replay"])
+        candidate_replay = require_json_object(candidate_export["replay"])
         return {
             "schemaVersion": "phase8.replay-comparison.v1",
             "comparedAt": datetime.now(timezone.utc).isoformat(),
@@ -1665,7 +1691,7 @@ class ObservabilityService:
         metrics_payload = self.observability_metrics(execution_id)
         logs = self.list_structured_logs(page=1, page_size=10, execution_id=execution_id)
         findings = self._findings_for_scope(execution_id)
-        quality_signals = self._quality_signals(metrics_payload["metrics"])
+        quality_signals = self._quality_signals([require_json_object(item) for item in require_json_array(metrics_payload["metrics"])])
         return {
             "scope": {"executionId": str(execution_id) if execution_id else None},
             "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -1674,7 +1700,7 @@ class ObservabilityService:
             "skillQuality": self._skill_quality_summary(execution_id),
             "modelQuality": self._model_quality_summary(execution_id),
             "costSummary": self._cost_summary(execution_id),
-            "failureReasons": self._failure_reasons(findings, logs["items"]),
+            "failureReasons": self._failure_reasons(findings, [require_json_object(item) for item in require_json_array(logs["items"])]),
             "qualitySignals": quality_signals,
             "evidenceOnly": True,
             "writesDecision": False,
@@ -1925,13 +1951,13 @@ class ObservabilityService:
     def _cost_per_execution_metric(
         self, executions: list[Execution], execution_id: UUID | None
     ) -> dict[str, object]:
-        cost_metric = self._model_cost_metric(execution_id)
+        cost_metric = require_json_object(self._model_cost_metric(execution_id))
         if cost_metric["status"] != "available" or cost_metric["value"] is None:
             return self._metric(
                 "Cost Per Execution", cost_metric["status"], None, cost_metric["metadata"]
             )
         denominator = 1 if execution_id is not None else max(len(executions), 1)
-        metadata = dict(cost_metric["metadata"])
+        metadata = require_json_object(cost_metric["metadata"])
         metadata["executionCount"] = denominator
         return self._metric(
             "Cost Per Execution", "available", float(cost_metric["value"]) / denominator, metadata
@@ -2253,10 +2279,10 @@ class ObservabilityService:
         self, baseline_replay: dict[str, object], candidate_replay: dict[str, object]
     ) -> dict[str, object]:
         baseline_findings = {
-            self._finding_key(item): item for item in baseline_replay.get("findings", [])
+            self._finding_key(item): item for item in require_json_array(baseline_replay.get("findings", []))
         }
         candidate_findings = {
-            self._finding_key(item): item for item in candidate_replay.get("findings", [])
+            self._finding_key(item): item for item in require_json_array(candidate_replay.get("findings", []))
         }
         added_keys = sorted(set(candidate_findings) - set(baseline_findings))
         removed_keys = sorted(set(baseline_findings) - set(candidate_findings))
@@ -2396,7 +2422,7 @@ class ObservabilityService:
         }
 
     def _skill_quality_summary(self, execution_id: UUID | None) -> list[dict[str, object]]:
-        rows: dict[str, dict[str, object]] = {}
+        rows: dict[str, SkillQualityRow] = {}
         for invocation in self._skill_invocations_for_scope(execution_id):
             version = self.db.get(SkillVersion, invocation.skill_version_id)
             skill = self.db.get(Skill, version.skill_ref_id) if version else None
@@ -2426,12 +2452,12 @@ class ObservabilityService:
             row["successRate"] = int(row["completed"]) / invocations
             row["evidenceRate"] = int(row["evidenceLinked"]) / invocations
             row["failureReasons"] = row["failureReasons"][:10]
-        return list(rows.values())
+        return [dict(row) for row in rows.values()]
 
     def _model_quality_summary(self, execution_id: UUID | None) -> list[dict[str, object]]:
         invocations = self._model_invocations_for_scope(execution_id)
         model_lookup = self._load_models([item.model_id for item in invocations])
-        rows: dict[str, dict[str, object]] = {}
+        rows: dict[str, ModelQualityRow] = {}
         for invocation in invocations:
             model = model_lookup.get(invocation.model_id) if invocation.model_id else None
             model_key = model.name if model else str(invocation.model_id or "unknown")
@@ -2457,10 +2483,10 @@ class ObservabilityService:
                 row["latencySamples"].append(invocation.latency_ms)
         for row in rows.values():
             invocations_count = max(int(row["invocations"]), 1)
-            latencies = list(row.pop("latencySamples"))
+            latencies = require_json_array(row.pop("latencySamples"))
             row["successRate"] = int(row["success"]) / invocations_count
             row["latencyP95Ms"] = self._percentile(latencies, 95) if latencies else None
-        return list(rows.values())
+        return [dict(row) for row in rows.values()]
 
     def _cost_summary(self, execution_id: UUID | None) -> dict[str, object]:
         invocations = self._model_invocations_for_scope(execution_id)
@@ -3213,18 +3239,18 @@ class ObservabilityService:
                     "attributes": {"taskId": str(agent_run.task_id) if agent_run.task_id else None},
                 }
             )
-        for invocation in skill_invocations:
-            version = self.db.get(SkillVersion, invocation.skill_version_id)
+        for skill_invocation in skill_invocations:
+            version = self.db.get(SkillVersion, skill_invocation.skill_version_id)
             skill = self.db.get(Skill, version.skill_ref_id) if version else None
             decision_path.append(
                 {
-                    "step": f"skill.{skill.skill_id if skill else invocation.skill_version_id}",
+                    "step": f"skill.{skill.skill_id if skill else skill_invocation.skill_version_id}",
                     "serviceName": "agent-service",
-                    "status": invocation.status,
-                    "timestamp": invocation.created_at.isoformat(),
+                    "status": skill_invocation.status,
+                    "timestamp": skill_invocation.created_at.isoformat(),
                     "attributes": {
-                        "skillInvocationId": str(invocation.id),
-                        "skillVersionId": str(invocation.skill_version_id),
+                        "skillInvocationId": str(skill_invocation.id),
+                        "skillVersionId": str(skill_invocation.skill_version_id),
                         "manifestHash": version.manifest_hash if version else None,
                     },
                 }
@@ -3245,7 +3271,7 @@ class ObservabilityService:
                     },
                 }
             )
-        return sorted(decision_path, key=lambda item: item["timestamp"] or "")
+        return sorted(decision_path, key=lambda item: str(item["timestamp"] or ""))
 
     def _build_timeline(
         self,
@@ -3491,7 +3517,7 @@ class ObservabilityService:
             return {}
 
         counts = {trace_id: self._empty_trace_counts() for trace_id in trace_ids}
-        aggregates = [
+        aggregates: list[tuple[str, type[TraceSpan] | type[ModelInvocation] | type[AgentRun] | type[SkillInvocation] | type[AuditLog] | type[GuardrailEvent]]] = [
             ("spanCount", TraceSpan),
             ("modelInvocationCount", ModelInvocation),
             ("agentRunCount", AgentRun),

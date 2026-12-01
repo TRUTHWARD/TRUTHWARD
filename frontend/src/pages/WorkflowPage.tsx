@@ -270,7 +270,7 @@ export function WorkflowPage({
     () => environments.filter((environment) => !libraryFilters.projectId || environment.projectId === libraryFilters.projectId),
     [environments, libraryFilters.projectId],
   );
-  const libraryItems = libraryProjection?.items ?? [];
+  const libraryItems = useMemo(() => libraryProjection?.items ?? [], [libraryProjection?.items]);
   const libraryRequirementVersions = useMemo(
     () => libraryItems.filter((item) => item.itemType === "requirement_version" && item.requirementVersionId),
     [libraryItems],
