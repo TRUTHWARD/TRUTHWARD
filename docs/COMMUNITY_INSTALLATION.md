@@ -42,10 +42,12 @@ sudo apt-get install docker-compose-v2
 从 GitHub 快速获取当前默认分支：
 
 ```bash
-git clone --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
+git clone -c core.autocrlf=false --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
 cd TRUTHWARD
 git rev-parse HEAD
 ```
+
+`core.autocrlf=false` 仅作用于此仓库。Windows 自动换行转换会改变编号 SQL 的字节，导致迁移校验失败。若遇到该问题，请在新目录按以上命令重新获取源码，勿修改校验清单。
 
 默认分支适合评估，不是不可变发布身份。长期或可审计安装应使用已发布且签名的
 Community tag，或下载正式源码归档并校验发布的 SHA-256；记录 commit、归档 hash 和
@@ -160,6 +162,18 @@ npm exec --prefix frontend -- playwright install chromium
 ```
 
 ## 数据库初始化与升级边界
+
+### 从 2026-12-01 社区版升级到 2026.12
+
+适用起点为公开提交 `8c92e99`，迁移台账已到 `065`。本次仅追加
+`066_community_failure_review.sql`，用于保存按建议版本记录的人审意见。已有意见禁止更新或删除。
+
+1. 备份数据库、配置和制品存储，并在隔离环境核实能完整恢复。先在该副本演练，确认连接指向副本。
+2. 用新源码与对应依赖运行 `python scripts/apply_migrations.py`。已应用的编号迁移应全部跳过，只有 066 显示 PASS。再次运行应全部跳过。
+3. 核对旧执行和证据可以读取。若校验值不一致或台账缺项，先查明版本差异，保留原台账和 SQL。
+4. 正式切换前先停止写入并重新备份，执行同样的编号迁移后再切换服务。如需回退，停写并用配套备份恢复数据库、配置、制品和旧源码。单独切回旧源码会留下旧版无法识别的迁移记录。
+
+### 空库初始化
 
 `python scripts/community.py init-db` 只用于独立空数据库，复用
 `scripts/apply_migrations.py`、`DB_SCHEMA.sql` 和包内编号 SQL 迁移。

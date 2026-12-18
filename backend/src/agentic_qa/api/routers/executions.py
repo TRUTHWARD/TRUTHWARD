@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from agentic_qa.api.deps import capability_dependency, get_current_user, get_db, get_request_id, get_trace_id
 from agentic_qa.api.responses import success_response
 from agentic_qa.guardrails.result import GuardrailViolationError
-from agentic_qa.schemas.executions import CreateExecutionRequest, HealExecutionRequest, RetryExecutionRequest, UpdateFindingRequest
+from agentic_qa.schemas.executions import CommunityFailureReviewRequest, CreateExecutionRequest, HealExecutionRequest, RetryExecutionRequest, UpdateFindingRequest
 from agentic_qa.services.analysis_service import AnalysisService
 from agentic_qa.services.common import InvalidPaginationCursor, ServiceContext
-from agentic_qa.services.execution_service import ExecutionService
+from agentic_qa.services.execution_service import CommunityFailureReviewConflict, ExecutionService
 from agentic_qa.services.executable_scenario_compiler import ExecutableScenarioError
 
 
@@ -105,6 +105,41 @@ def get_progress(request: Request, execution_id: UUID, db=Depends(get_db), user=
         data = service.progress(execution_id)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return success_response(request, data)
+
+
+@router.get("/executions/{execution_id}/failure-suggestions")
+def get_community_failure_suggestions(
+    request: Request, execution_id: UUID, db=Depends(get_db), user=Depends(get_current_user)
+) -> dict[str, object]:
+    try:
+        data = ExecutionService(db).community_failure_suggestions(
+            execution_id, _context(request, user)
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="execution not found") from exc
+    return success_response(request, data)
+
+
+@router.post("/executions/{execution_id}/failure-suggestions/{task_id}/reviews")
+def review_community_failure_suggestion(
+    request: Request,
+    execution_id: UUID,
+    task_id: UUID,
+    payload: CommunityFailureReviewRequest,
+    db=Depends(get_db),
+    user=Depends(capability_dependency("executions.manage")),
+) -> dict[str, object]:
+    try:
+        data = ExecutionService(db).review_community_failure_suggestion(
+            execution_id, task_id, payload, _context(request, user)
+        )
+    except CommunityFailureReviewConflict as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="execution or task not found") from exc
     return success_response(request, data)
 
 

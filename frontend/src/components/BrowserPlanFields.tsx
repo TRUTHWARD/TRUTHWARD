@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import { Locale, t } from "../i18n";
+import type { PlanQualityFeedback } from "../lib/api";
 import {
   newBrowserAction,
   newBrowserAcceptance,
@@ -9,12 +10,16 @@ import {
   type BrowserPlanDraft,
   type BrowserScenarioDraft,
   type BrowserScenarioInsights,
+  type BrowserReviewReason,
 } from "../lib/browserPlan";
 
-export function BrowserPlanFields({ locale, value, insights, disabled, onChange }: {
+const REVIEW_REASONS: BrowserReviewReason[] = ["incorrect", "duplicate", "out_of_scope", "not_executable", "other"];
+
+export function BrowserPlanFields({ locale, value, insights, quality, disabled, onChange }: {
   locale: Locale;
   value: BrowserPlanDraft;
   insights?: BrowserScenarioInsights | null;
+  quality?: PlanQualityFeedback | null;
   disabled: boolean;
   onChange: (value: BrowserPlanDraft) => void;
 }) {
@@ -29,6 +34,8 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
           ...scenario, ...update,
           acceptance: update.acceptance ?? (scenario.acceptance && !preserveStatus ? { ...scenario.acceptance, reviewed: false } : scenario.acceptance),
           status: preserveStatus ? (update.status ?? scenario.status) : "draft",
+          reviewDecision: update.reviewDecision ?? (preserveStatus ? scenario.reviewDecision : scenario.origin === "generated" ? "pending" : "not_applicable"),
+          reviewReasonCode: update.reviewReasonCode !== undefined ? update.reviewReasonCode : (preserveStatus ? scenario.reviewReasonCode : null),
         }
         : scenario),
     });
@@ -87,6 +94,16 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
       {value.mode === "preserve" ? <p>{t(locale, "browserAdvancedConfigurationPreserved")}</p> : null}
       {value.mode === "scenarios" ? <>
         <p>{t(locale, "browserScenarioHelp")}</p>
+        {quality && quality.generatedCandidateCount > 0 ? (
+          <div className="notice-banner">
+            <strong>{t(locale, "browserQualityTitle")}</strong>
+            <p>{t(locale, "browserQualitySavedHelp")}</p>
+            <p>{t(locale, "browserQualityGenerated")}: {quality.generatedCandidateCount} · {t(locale, "browserQualityAccepted")}: {quality.acceptedCount} · {t(locale, "browserQualityRejected")}: {quality.rejectedCount} · {t(locale, "browserQualityPending")}: {quality.pendingCount}</p>
+            <p>{t(locale, "browserQualityStale")}: {quality.staleCount} · {t(locale, "browserQualityNeedsInput")}: {quality.needsInputCount} · {t(locale, "browserQualityMissing")}: {quality.missingCount}</p>
+            <p>{t(locale, "browserQualitySourceLinked")}: {quality.sourceLinkedCount} · {t(locale, "browserQualityExactDuplicate")}: {quality.exactDuplicateCount}</p>
+            <small>{t(locale, "browserQualityModelStatus")}: {quality.generation.generator?.executionMode ?? "unknown"} / {quality.generation.generator?.modelStatus ?? "unknown"}. {t(locale, "browserQualityNotPassRate")}</small>
+          </div>
+        ) : null}
         {environmentTargetUrl ? (
           <div className="browser-suggestion-row">
             <span>{t(locale, "browserEnvironmentSuggestion")}: {environmentTargetUrl}</span>
@@ -119,7 +136,7 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
                   ...value,
                   acceptCurrentSource: event.target.checked,
                   scenarios: event.target.checked
-                    ? value.scenarios.map((scenario) => ({ ...scenario, status: "draft", acceptance: scenario.acceptance ? { ...scenario.acceptance, reviewed: false } : undefined }))
+                    ? value.scenarios.map((scenario) => ({ ...scenario, status: "draft", acceptance: scenario.acceptance ? { ...scenario.acceptance, reviewed: false } : undefined, reviewDecision: scenario.origin === "generated" ? "pending" : "not_applicable", reviewReasonCode: null }))
                     : value.scenarios,
                 })}
               />
@@ -140,18 +157,19 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
                     <input
                       aria-label={`${t(locale, "browserSelectScenario")} ${scenarioIndex + 1}`}
                       checked={scenario.selected}
+                      disabled={scenario.reviewDecision === "rejected"}
                       type="checkbox"
                       onChange={(event) => updateScenario(scenarioIndex, { selected: event.target.checked }, true)}
                     />
                     <span>{t(locale, "browserSelectedForExecution")}</span>
                   </label>
-                  <button
+                  {scenario.origin !== "generated" ? <button
                     className="link-button link-button--danger"
                     type="button"
                     onClick={() => onChange({ ...value, scenarios: value.scenarios.filter((_, index) => index !== scenarioIndex) })}
                   >
                     {t(locale, "remove")}
-                  </button>
+                  </button> : null}
                 </div>
               </div>
               <label className="form-field">
@@ -360,7 +378,7 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
                     type="checkbox"
                     onChange={(event) => updateScenario(
                       scenarioIndex,
-                      { status: event.target.checked ? "confirmed" : "draft" },
+                      { status: event.target.checked ? "confirmed" : "draft", reviewDecision: scenario.origin === "generated" ? (event.target.checked ? "accepted" : "pending") : "not_applicable", reviewReasonCode: null },
                       true,
                     )}
                   />
@@ -368,7 +386,23 @@ export function BrowserPlanFields({ locale, value, insights, disabled, onChange 
                 </label>
               </div>
               {browserScenarioReadinessError(scenario) ? <p className="browser-readiness-hint" role="status">{t(locale, browserScenarioReadinessError(scenario)!)}</p> : null}
-              {scenario.sourceRefs.length > 0 ? <small>{t(locale, "browserSourceRefs")}: {scenario.sourceRefs.length}</small> : null}
+              {scenario.origin === "generated" ? <label className="form-field">
+                {t(locale, "browserReviewDecision")}
+                <select
+                  aria-label={`${t(locale, "browserReviewDecision")} ${scenarioIndex + 1}`}
+                  value={scenario.reviewDecision === "rejected" ? scenario.reviewReasonCode ?? "" : ""}
+                  onChange={(event) => updateScenario(scenarioIndex, event.target.value
+                    ? { status: "draft", selected: false, reviewDecision: "rejected", reviewReasonCode: event.target.value as BrowserReviewReason }
+                    : { status: "draft", reviewDecision: "pending", reviewReasonCode: null }, true)}
+                >
+                  <option value="">{t(locale, "browserNotRejected")}</option>
+                  {REVIEW_REASONS.map((reason) => <option key={reason} value={reason}>{t(locale, `browserReviewReason_${reason}`)}</option>)}
+                </select>
+              </label> : null}
+              {scenario.sourceRefs.length > 0 ? <details>
+                <summary>{t(locale, "browserSourceRefs")}: {scenario.sourceRefs.length}</summary>
+                <ul>{scenario.sourceRefs.map((ref, index) => <li key={`${scenario.scenarioId}-source-${index}`}>{String(ref.type ?? "source")}: {String(ref.id ?? ref.ref ?? "")}</li>)}</ul>
+              </details> : null}
               {candidateLimitations(scenario.limitations).length > 0 ? <small>{t(locale, "browserGenerationLimitations")}: {candidateLimitations(scenario.limitations).join(", ")}</small> : null}
             </article>
           ))}

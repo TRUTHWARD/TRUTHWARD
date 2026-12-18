@@ -43,11 +43,15 @@ bootstrap 本地管理员 / 登录
 - 可撤销数据库 Token、本地用户与固定 Community 角色；
 - project/environment 作用域授权，以及项目和成员管理；
 - 项目/环境多模型配置与 PRIMARY、CHALLENGER、JUDGE、LOCAL_FALLBACK 绑定；
+- 项目/环境范围的固定模型样例检查：owner/admin 对精确选定模型运行公开登录需求样例，保存受限 ModelInvocation 快照并展示结构、预期项、重复项和证据要求检查。member/viewer 只读；真实调用链、stub 降级、不可用、非法输出和配置陈旧分别展示。该功能不支持任意 Prompt/工具输入，不测量准确率、不执行测试或赋予 Skill 激活资格；
 - 受信任本地目录中的低风险 data-only Skill Manifest 注册、Binding 与 Invocation 观测；Community
   Invocation 观测包含服务端脱敏的输入/输出/策略结构摘要、解析来源与证据引用，不包含高权限快照；
 - GitHub、GitLab、Mock SCM，以及 Mock/Lark/ZenTao 只读需求文档 Connector 的项目范围 Binding 和 Safe Projection；
 - 项目/环境范围的需求接入与需求库：文本粘贴、txt/md/json/csv/PDF/DOCX 上传、图片或扫描 PDF OCR、公共 HTTPS 链接、受控文档 Connector、Draft/Preview/Batch 和需求选择；
 - 测试计划、受限执行、Finding/Workflow 投影和 WorkItem 流转；
+- 测试计划的生成候选审核：保存接受或限定原因的拒绝，按服务端冻结的候选 ID 展示计划级和项目级只读计数、来源引用及安全枚举的生成运行状态；拒绝候选不可执行。该计数仅反映人工审核，不代表模型准确率、测试通过率或 Skill Evaluation；
+- 失败任务的人工复核建议：读取已持久化的任务状态、受限工具状态和规范化 Finding 引用，返回有限样本的建议检查方向与安全证据 ID；该投影只读、非权威，不调用模型或自动 Triage，不确认根因，也不重试、修复或修改 canonical 结果；
+- 失败建议的人审反馈：项目 owner/admin 可对当前建议哈希记录一次 `useful`、`misleading`、`insufficient_evidence` 或 `uncertain`；Service 重新校验作用域、事实完整度与幂等键，冻结安全证据引用并写 Audit/Trace。执行页只读显示当前建议版本的复核数量，历史反馈不参与新版本计数；这些主观反馈不能被称为归因准确率、已确认根因或自动评估；
 - 项目/环境范围的本地探索会话：章程、范围、时间盒、笔记、证据引用、受限图片证据、规范化缺陷候选、结束和报告；图片仅允许单个 PNG/JPEG/WebP（最大 8 MiB），经真实格式/像素校验和服务端解码重编码后进入 Artifact Storage，并由鉴权预览接口读取；member 只能维护自己创建的会话，owner/admin 可维护项目内会话，viewer 只读；不提供其他文件、脚本、命令、可执行二进制或任意上传，不提供外部写回、Gate、Approval、Memory 或自动化外部操作；
 - candidate path、change set、impact、selective replay plan、audit 和 observability 等已纳入 composition 的只读投影；Community 额外提供受 `coverage.materialize` 保护的项目级分析物化入口，只生成同项目需求 Change Set、observed/unfrozen/non-authoritative Graph、Coverage/Proof、关闭 AI 的确定性 Impact 和不执行的 Selective Replay Plan；`graph.candidate.observe` 仅在该生命周期内基于持久化语义执行事实生成只读 Candidate 观察，通用 Candidate 创建/Promotion/模型增强接口仍不开放；
   observability UI 可下钻 Trace 计数、脱敏元数据、结构化日志上下文与护栏证据，不展示原始模型或 Agent payload。

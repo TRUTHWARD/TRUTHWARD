@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -66,6 +66,14 @@ class RetryExecutionRequest(BaseModel):
 
 class HealExecutionRequest(BaseModel):
     mode: str = "suggest_only"
+
+
+class CommunityFailureReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    suggestionHash: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
+    outcome: Literal["useful", "misleading", "insufficient_evidence", "uncertain"]
+    idempotencyKey: Annotated[str, Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9._:-]+$")]
 
 
 class ExecutionProgressResponse(BaseModel):

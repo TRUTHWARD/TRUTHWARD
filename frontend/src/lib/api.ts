@@ -1600,6 +1600,44 @@ export async function runCommunityModelCapabilityScan(modelId: string) {
   );
 }
 
+export type CommunityModelSample = {
+  schemaVersion: "community.model-sample-check.v1";
+  checkId: string;
+  modelId: string;
+  sampleId: "login-checks.v1";
+  sampleHash: string;
+  configurationHash: string;
+  configurationStale: boolean;
+  status: "completed" | "degraded" | "unavailable" | "invalid_output";
+  mode: "live" | "stub" | "not_run";
+  reasonCode: string;
+  checks: { requirementIdMatches: boolean | null; expectedChecksPresent: boolean | null; noDuplicateChecks: boolean | null; evidenceRequired: boolean | null };
+  latencyMs: number;
+  createdAt: string;
+  deduplicated: boolean;
+  nonAuthoritative: true;
+  activationEligible: false;
+};
+
+export type CommunityModelSampleHistory = {
+  modelId: string;
+  items: CommunityModelSample[];
+  sampleLimit: number;
+  partial: boolean;
+  canRun: boolean;
+  nonAuthoritative: true;
+};
+
+export async function fetchCommunityModelSamples(modelId: string) {
+  return request<CommunityModelSampleHistory>(`/models/${encodeURIComponent(modelId)}/sample-checks`);
+}
+
+export async function runCommunityModelSample(modelId: string, idempotencyKey: string) {
+  return request<CommunityModelSample>(`/models/${encodeURIComponent(modelId)}/sample-checks`, {
+    method: "POST", body: { sampleId: "login-checks.v1", idempotencyKey },
+  });
+}
+
 export type ModelGovernanceActionResponse = {
   approvalRequired: boolean;
   approvalMode: string;
@@ -1663,6 +1701,34 @@ export type PlanPayload = {
 
 export type PlanUpdatePayload = Partial<Omit<PlanPayload, "sourceType" | "sourceRef">>;
 
+export type PlanQualityFeedback = {
+  schemaVersion: string;
+  generatedCandidateCount: number;
+  acceptedCount: number;
+  rejectedCount: number;
+  pendingCount: number;
+  staleCount: number;
+  missingCount: number;
+  needsInputCount: number;
+  sourceLinkedCount: number;
+  exactDuplicateCount: number;
+  rejectionReasonCounts: Record<string, number>;
+  generation: Record<string, { executionMode: string; modelStatus: string; fallbackUsed: boolean }>;
+  coverageObservationStatus: string;
+  coverageAuthoritative: false;
+  executionPassMeasured: false;
+  activationEligible: false;
+};
+
+export type ProjectPlanQualityFeedback = Omit<PlanQualityFeedback,
+  "generation" | "coverageObservationStatus"> & {
+  projectId: string;
+  totalPlanCount: number;
+  sampledPlanCount: number;
+  sampleLimit: number;
+  partial: boolean;
+};
+
 export type PlanRecord = {
   id: string;
   name: string;
@@ -1679,6 +1745,7 @@ export type PlanRecord = {
   requirementScope: RequirementScope | null;
   input: Record<string, unknown>;
   generatedPlan: Record<string, unknown>;
+  planQualityFeedback?: PlanQualityFeedback;
   executableScenarioInsights: {
     schemaVersion: string;
     environmentTargetUrl: string | null;
@@ -2148,6 +2215,10 @@ export type ExecutionPayload = {
 
 export async function fetchPlans() {
   return request<{ items: PlanRecord[]; total: number }>("/test-plans");
+}
+
+export async function fetchProjectPlanQualityFeedback(projectId: string) {
+  return request<ProjectPlanQualityFeedback>(`/projects/${encodeURIComponent(projectId)}/plan-quality-feedback`);
 }
 
 export async function createPlan(payload: PlanPayload) {
@@ -3002,6 +3073,10 @@ export async function fetchExecutions() {
   }>("/executions");
 }
 
+export async function fetchExecution(executionId: string) {
+  return request<Awaited<ReturnType<typeof fetchExecutions>>["items"][number]>(`/executions/${encodeURIComponent(executionId)}`);
+}
+
 export async function createExecution(payload: ExecutionPayload) {
   return request<{ id: string; jobId: string; status: string; stage: string }>("/executions", { method: "POST", body: payload });
 }
@@ -3064,7 +3139,71 @@ export async function fetchExecutionProgress(executionId: string) {
   }>(`/executions/${encodeURIComponent(executionId)}/progress`);
 }
 
+export type CommunityFailureSuggestions = {
+  schemaVersion: "community.failure-suggestions.v1";
+  executionId: string;
+  observationStatus: "ready" | "partial" | "not_applicable";
+  reasonCode: string | null;
+  suggestions: Array<{
+    taskId: string;
+    reasonCode: string;
+    suggestedNextActionCode: string;
+    toolStatus: string;
+    suggestionHash: string;
+    evidenceRefs: Array<{ type: "execution_task" | "finding"; id: string }>;
+    reviewSummary: {
+      total: number;
+      outcomes: Record<CommunityFailureReviewOutcome, number>;
+      myOutcome: CommunityFailureReviewOutcome | null;
+    };
+    reviewRequired: true;
+    rootCauseConfirmed: false;
+  }>;
+  taskSampleLimit: number;
+  findingSampleLimit: number;
+  reviewSummary: {
+    total: number;
+    reviewedTaskCount: number;
+    suggestionCount: number;
+    outcomes: Record<CommunityFailureReviewOutcome, number>;
+  };
+  canReview: boolean;
+  nonAuthoritative: true;
+  reviewRequired: boolean;
+  rootCauseConfirmed: false;
+  modelInvoked: false;
+  productionApplied: false;
+};
+
+export type CommunityFailureReviewOutcome = "useful" | "misleading" | "insufficient_evidence" | "uncertain";
+
+export async function fetchCommunityFailureSuggestions(executionId: string) {
+  return request<CommunityFailureSuggestions>(`/executions/${encodeURIComponent(executionId)}/failure-suggestions`);
+}
+
+export async function submitCommunityFailureReview(
+  executionId: string,
+  taskId: string,
+  suggestionHash: string,
+  outcome: CommunityFailureReviewOutcome,
+  idempotencyKey: string,
+) {
+  return request<{
+    reviewId: string;
+    outcome: CommunityFailureReviewOutcome;
+    deduplicated: boolean;
+    nonAuthoritative: true;
+    rootCauseConfirmed: false;
+    productionApplied: false;
+  }>(`/executions/${encodeURIComponent(executionId)}/failure-suggestions/${encodeURIComponent(taskId)}/reviews`, {
+    method: "POST",
+    body: { suggestionHash, outcome, idempotencyKey },
+  });
+}
+
 export type ExecutionTaskRecord = {
+  scenarioId?: string | null;
+  scenarioName?: string | null;
   id: string;
   executionId: string;
   parentTaskId: string | null;

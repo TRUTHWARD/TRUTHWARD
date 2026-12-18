@@ -27,6 +27,7 @@ import {
   fetchCoverageSummary,
   fetchCurrentUser,
   fetchEnvironments,
+  fetchExecution,
   fetchExecutionFindings,
   fetchExecutionHealing,
   fetchExecutionProgress,
@@ -593,6 +594,7 @@ function App() {
   const [executionDetailLoading, setExecutionDetailLoading] = useState(false);
   const [executionDetailError, setExecutionDetailError] = useState<string | null>(null);
   const [executionProgress, setExecutionProgress] = useState<{
+    executionId: string;
     progress: number;
     currentTask: string | null;
     completedTasks: number;
@@ -640,6 +642,7 @@ function App() {
   const [runtimeReadiness, setRuntimeReadiness] = useState<RuntimeReadiness | null>(null);
   const [correctionGovernanceProjection, setCorrectionGovernanceProjection] = useState<CorrectionGovernanceProjection | null>(null);
 
+  const communityExecution = IS_OSS_PROFILE && activeSection === "execution-dashboard";
   const executionDetailMode = activeSection === "execution-explanations"
     ? "timeline"
     : activeSection === "replay-center"
@@ -1510,6 +1513,9 @@ function App() {
   }, [jobs, selectedJobId]);
 
   useEffect(() => {
+    setExecutionProgress(null);
+    setExecutionFindings([]);
+    setExecutionHealing([]);
     setExecutionTasks([]);
     setSelectedExecutionTaskId(null);
     setSelectedExecutionTask(null);
@@ -1522,12 +1528,53 @@ function App() {
   }, [selectedExecutionId]);
 
   useEffect(() => {
-    if (executionTasks.length > 0 && !executionTasks.some((task) => task.id === selectedExecutionTaskId)) {
-      setSelectedExecutionTaskId(executionTasks[0].id);
-    } else if (executionTasks.length === 0 && selectedExecutionTaskId !== null) {
+    const scopedTasks = selectedExecutionId
+      ? executionTasks.filter((task) => task.executionId === selectedExecutionId) : [];
+    if (scopedTasks.length > 0 && !scopedTasks.some((task) => task.id === selectedExecutionTaskId)) {
+      const routeTaskId = readRouteSelection("executionId") === selectedExecutionId ? readRouteSelection("taskId") : null;
+      const routeTask = scopedTasks.find((task) => task.id === routeTaskId);
+      if (routeTaskId && !routeTask) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("taskId");
+        url.searchParams.delete("artifactId");
+        window.history.replaceState(window.history.state, "", url);
+      }
+      setSelectedExecutionTaskId(routeTask?.id ?? scopedTasks.find((task) => task.status === "running")?.id ?? scopedTasks.find((task) => task.status === "queued")?.id ?? scopedTasks[0].id);
+    } else if (scopedTasks.length === 0 && selectedExecutionTaskId !== null) {
       setSelectedExecutionTaskId(null);
     }
-  }, [executionTasks, selectedExecutionTaskId]);
+  }, [executionTasks, selectedExecutionTaskId, selectedExecutionId]);
+
+  const selectExecutionTask = useCallback((taskId: string) => {
+    if (!executionTasks.some((task) => task.id === taskId && task.executionId === selectedExecutionId)) return;
+    setSelectedExecutionTaskId(taskId);
+    if (window.location.pathname === "/executions" && selectedExecutionId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("executionId", selectedExecutionId);
+      url.searchParams.set("taskId", taskId);
+      url.searchParams.delete("artifactId");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [executionTasks, selectedExecutionId]);
+
+  const selectExecution = useCallback((executionId: string) => {
+    if (!visibleExecutions.some((execution) => execution.id === executionId)) return;
+    setSelectedExecutionId(executionId);
+    if (window.location.pathname === "/executions") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("executionId", executionId);
+      url.searchParams.delete("taskId");
+      url.searchParams.delete("artifactId");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [visibleExecutions]);
+
+  useEffect(() => {
+    setSelectedExecutionTask(null);
+    setExecutionTaskArtifacts([]);
+    setExecutionTaskLogs([]);
+    setExecutionTaskMetrics([]);
+  }, [selectedExecutionTaskId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1585,7 +1632,7 @@ function App() {
     let cancelled = false;
     setExecutionTaskFindingObservations([]);
     setExecutionTaskObservationsError(false);
-    if (!selectedExecutionTaskId) {
+    if (IS_OSS_PROFILE || !selectedExecutionTaskId) {
       setExecutionTaskObservationsLoading(false);
       return;
     }
@@ -1711,6 +1758,7 @@ function App() {
   useEffect(() => {
     let cancelled = false;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const loadExecutionDetail = async () => {
       if (!selectedExecutionId) {
         setExecutionDetailLoading(false);
@@ -1752,6 +1800,26 @@ function App() {
       setLatestReplayExport(null);
       setReplayExports([]);
       try {
+        if (communityExecution) {
+          // Only the selected execution is refreshed. Schedule the next read after this one settles.
+          const [execution, progress, tasks, findings] = await Promise.all([
+            fetchExecution(selectedExecutionId), fetchExecutionProgress(selectedExecutionId),
+            fetchExecutionTasks(selectedExecutionId), fetchExecutionFindings(selectedExecutionId),
+          ]);
+          if (cancelled) return;
+          if (progress.executionId !== selectedExecutionId || execution.id !== selectedExecutionId) {
+            throw new Error("Execution identity mismatch");
+          }
+          const current = usePlatformStore.getState().executions;
+          setExecutions(current.map((item) => item.id === execution.id ? execution : item));
+          setExecutionProgress(progress);
+          setExecutionTasks(tasks.items.filter((item) => item.executionId === selectedExecutionId));
+          setExecutionFindings(findings.items.filter((item) => item.executionId === selectedExecutionId));
+          if (!["completed", "failed", "cancelled"].includes(execution.status)) {
+            timer = setTimeout(() => void loadExecutionDetail(), 3000);
+          }
+          return;
+        }
         if (executionDetailMode === "replay") {
           const [replayData, replayExportsData] = await Promise.all([
             loadExecutionReplayForUser(currentUser, selectedExecutionId, { compact: true }),
@@ -1832,7 +1900,14 @@ function App() {
       } catch (error) {
         if (!cancelled) {
           setExecutionDetailError(userFacingError(locale, error, "executionDetailLoadFailed"));
-          setLoadError(userFacingError(locale, error, "executionDetailLoadFailed"));
+          if (!communityExecution) setLoadError(userFacingError(locale, error, "executionDetailLoadFailed"));
+          else if (error instanceof ApiRequestError && [401, 403, 404].includes(error.status)) {
+            setExecutionProgress(null);
+            setExecutionTasks([]);
+            setExecutionFindings([]);
+          } else {
+            timer = setTimeout(() => void loadExecutionDetail(), 3000);
+          }
         }
       } finally {
         if (!cancelled) {
@@ -1844,10 +1919,14 @@ function App() {
     void loadExecutionDetail();
 
     return () => {
+      clearTimeout(timer);
       cancelled = true;
     };
-  }, [currentUser, executionDetailMode, locale, selectedExecutionId, setLatestReplay, setLatestReplayExport, setReplayExports, setSkillInvocations]);
+  }, [communityExecution, currentUser, executionDetailMode, locale, selectedExecutionId, setExecutions, setLatestReplay, setLatestReplayExport, setReplayExports, setSkillInvocations]);
 
+  const executionViewMatches = executionProgress?.executionId === selectedExecutionId;
+  const taskViewMatches = executionViewMatches && selectedExecutionTask?.executionId === selectedExecutionId
+    && selectedExecutionTask?.id === selectedExecutionTaskId;
   const selectedExecutionJobs = selectedExecutionId
     ? jobs.filter((job) => job.resultRef === selectedExecutionId || String(job.payload.executionId ?? "") === selectedExecutionId)
     : [];
@@ -2194,32 +2273,34 @@ function App() {
         return (
           <ExecutionsPage
             canGenerateRegressionPresentation={hasCapability("executions.manage")}
+            showFailureSuggestions={currentUser?.edition === "community"}
             canSyncIssueTracker={hasCapability("issue_tracker.sync")}
             executions={visibleExecutions}
-            findings={executionFindings}
-            healingSuggestions={executionHealing}
+            findings={executionViewMatches ? executionFindings : []}
+            healingSuggestions={executionViewMatches ? executionHealing : []}
             issueTrackerBindingCount={issueTrackerBindings.length}
             locale={locale}
             onRefreshExternalIssue={handleRefreshFindingExternalIssue}
-            onSelectExecution={setSelectedExecutionId}
-            onSelectTask={setSelectedExecutionTaskId}
+            detailError={executionDetailError}
+            onSelectExecution={selectExecution}
+            onSelectTask={selectExecutionTask}
             onSyncExternalIssue={handleSyncFindingExternalIssue}
-            progress={executionProgress}
+            progress={executionViewMatches ? executionProgress : null}
             relatedJobs={selectedExecutionJobs}
             replay={latestReplay}
             selectedExecutionId={selectedExecutionId}
-            selectedTask={selectedExecutionTask}
-            selectedTaskArtifacts={executionTaskArtifacts}
+            selectedTask={taskViewMatches ? selectedExecutionTask : null}
+            selectedTaskArtifacts={taskViewMatches ? executionTaskArtifacts : []}
             selectedTaskDetailError={executionTaskDetailError}
             selectedTaskDetailLoading={executionTaskDetailLoading}
-            selectedTaskId={selectedExecutionTaskId}
-            selectedTaskLogs={executionTaskLogs}
-            selectedTaskMetrics={executionTaskMetrics}
-            findingObservations={executionTaskFindingObservations}
+            selectedTaskId={executionViewMatches ? selectedExecutionTaskId : null}
+            selectedTaskLogs={taskViewMatches ? executionTaskLogs : []}
+            selectedTaskMetrics={taskViewMatches ? executionTaskMetrics : []}
+            findingObservations={taskViewMatches ? executionTaskFindingObservations : []}
             findingObservationsLoading={executionTaskObservationsLoading}
             findingObservationsError={executionTaskObservationsError}
             syncingFindingId={syncingIssueFindingId}
-            tasks={executionTasks}
+            tasks={executionViewMatches ? executionTasks : []}
           />
         );
       case "gate-dashboard":

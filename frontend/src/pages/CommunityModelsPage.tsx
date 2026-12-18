@@ -1,19 +1,22 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { SectionCard } from "../components/SectionCard";
 import { t, userFacingError, type Locale } from "../i18n";
 import {
   createCommunityModel,
   deleteCommunityModel,
+  fetchCommunityModelSamples,
   runCommunityModelCapabilityScan,
   runCommunityModelHealthCheck,
+  runCommunityModelSample,
   updateCommunityModel,
   type EnvironmentItem,
   type ModelMutationPayload,
   type ModelProvider,
   type ModelRole,
   type ProjectItem,
+  type CommunityModelSampleHistory,
 } from "../lib/api";
 import type { ModelItem } from "../store/platform";
 
@@ -72,6 +75,12 @@ export function CommunityModelsPage({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [messageTone, setMessageTone] = useState<MessageTone>("success");
+  const [sampleModelId, setSampleModelId] = useState<string | null>(null);
+  const [sampleHistory, setSampleHistory] = useState<CommunityModelSampleHistory | null>(null);
+  const [sampleError, setSampleError] = useState<{ modelId: string; message: string } | null>(null);
+  const [sampleRunning, setSampleRunning] = useState(false);
+  const sampleIntentKeys = useRef(new Map<string, string>());
+  const sampleBusy = useRef(false);
 
   useEffect(() => {
     if (!editingId && effectiveProjectId) {
@@ -87,6 +96,59 @@ export function CommunityModelsPage({
     () => effectiveProjectId ? models.filter((model) => model.projectId === effectiveProjectId) : models,
     [effectiveProjectId, models],
   );
+  const selectedSampleModel = visibleModels.find((model) => model.id === sampleModelId) ?? visibleModels[0] ?? null;
+  const currentSampleHistory = sampleHistory && sampleHistory.modelId === selectedSampleModel?.id ? sampleHistory : null;
+  const currentSampleError = sampleError && sampleError.modelId === selectedSampleModel?.id ? sampleError.message : null;
+
+  useEffect(() => {
+    const modelId = selectedSampleModel?.id;
+    if (!modelId) return;
+    let active = true;
+    void fetchCommunityModelSamples(modelId).then((history) => {
+      if (active) { setSampleHistory(history); setSampleError(null); }
+    }).catch((error) => {
+      if (active) setSampleError({ modelId, message: userFacingError(locale, error, "modelSampleLoadFailed") });
+    });
+    return () => { active = false; };
+  }, [selectedSampleModel?.id, selectedSampleModel?.updatedAt, locale]);
+
+  const runSample = async () => {
+    if (!selectedSampleModel || !canManageModels || !currentSampleHistory?.canRun || sampleBusy.current) return;
+    const modelId = selectedSampleModel.id;
+    const intent = `${modelId}:${selectedSampleModel.updatedAt}`;
+    const key = sampleIntentKeys.current.get(intent) ?? globalThis.crypto?.randomUUID?.()
+      ?? Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join("");
+    sampleIntentKeys.current.set(intent, key);
+    sampleBusy.current = true;
+    setSampleRunning(true);
+    setSampleError(null);
+    let saved = false;
+    try {
+      const result = await runCommunityModelSample(modelId, key);
+      saved = true;
+      setSampleHistory((history) => history?.modelId === modelId
+        ? { ...history, items: [result, ...history.items.filter((item) => item.checkId !== result.checkId)].slice(0, history.sampleLimit) }
+        : history);
+      setSampleHistory(await fetchCommunityModelSamples(modelId));
+      sampleIntentKeys.current.delete(intent);
+    } catch (error) {
+      setSampleError({ modelId, message: saved ? t(locale, "modelSampleSavedRefreshFailed") : userFacingError(locale, error, "modelSampleRunFailed") });
+    } finally {
+      sampleBusy.current = false;
+      setSampleRunning(false);
+    }
+  };
+
+  const refreshSamples = async () => {
+    if (!selectedSampleModel) return;
+    const modelId = selectedSampleModel.id;
+    try {
+      setSampleHistory(await fetchCommunityModelSamples(modelId));
+      setSampleError(null);
+    } catch (error) {
+      setSampleError({ modelId, message: userFacingError(locale, error, "modelSampleLoadFailed") });
+    }
+  };
 
   const reset = () => {
     setEditingId(null);
@@ -201,7 +263,7 @@ export function CommunityModelsPage({
                     <td>{model.name}</td><td>{model.provider} / {model.model}</td><td>{model.roles.join(", ")}</td>
                     <td>{model.environmentId ? environments.find((item) => item.id === model.environmentId)?.name ?? model.environmentId.slice(0, 8) : t(locale, "projectDefault")}</td>
                     <td>{model.healthStatus}</td>
-                    <td><div className="table-actions"><button disabled={busyId === model.id} onClick={() => edit(model)} type="button">{t(locale, "edit")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "health")} type="button">{t(locale, "test")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "scan")} type="button">{t(locale, "capabilities")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "delete")} type="button">{t(locale, "delete")}</button></div></td>
+                    <td>{canManageModels ? <div className="table-actions"><button disabled={busyId === model.id} onClick={() => edit(model)} type="button">{t(locale, "edit")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "health")} type="button">{t(locale, "test")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "scan")} type="button">{t(locale, "capabilities")}</button><button disabled={busyId === model.id} onClick={() => void runAction(model, "delete")} type="button">{t(locale, "delete")}</button></div> : t(locale, "readOnly")}</td>
                   </tr>
                 ))}
                 {visibleModels.length === 0 ? <tr><td colSpan={6}>{t(locale, "noCommunityModels")}</td></tr> : null}
@@ -226,6 +288,30 @@ export function CommunityModelsPage({
           </form>
         </SectionCard>
       </div>
+      <SectionCard title={t(locale, "modelSampleTitle")} eyebrow={t(locale, "modelSampleEyebrow")}>
+        <p className="muted-copy">{t(locale, "modelSampleBoundary")}</p>
+        <label>{t(locale, "modelSampleModel")}<select value={selectedSampleModel?.id ?? ""} onChange={(event) => setSampleModelId(event.target.value)}>
+          {visibleModels.map((model) => <option key={model.id} value={model.id}>{model.name}</option>)}
+        </select></label>
+        {currentSampleError ? <div className="notice-banner notice-banner--error" role="alert">{currentSampleError}</div> : null}
+        {canManageModels && currentSampleHistory?.canRun ? <button type="button" disabled={sampleRunning} onClick={() => void runSample()}>{t(locale, "modelSampleRun")}</button> : null}
+        {selectedSampleModel ? <button type="button" disabled={sampleRunning} onClick={() => void refreshSamples()}>{t(locale, "modelSampleRefresh")}</button> : null}
+        {currentSampleHistory?.partial ? <p className="muted-copy">{t(locale, "modelSamplePartial")}</p> : null}
+        <div className="table-wrap"><table className="data-table">
+          <thead><tr><th>{t(locale, "status")}</th><th>{t(locale, "modelSampleMode")}</th><th>{t(locale, "modelSampleChecks")}</th><th>{t(locale, "modelSampleVersion")}</th></tr></thead>
+          <tbody>{currentSampleHistory?.items.map((item) => (
+            <tr key={item.checkId}>
+              <td>{t(locale, ({ completed: "modelSampleCompleted", degraded: "modelSampleDegraded", unavailable: "modelSampleUnavailable", invalid_output: "modelSampleInvalid" } as const)[item.status])}<br /><small>{item.reasonCode}</small></td>
+              <td>{t(locale, ({ live: "modelSampleLive", stub: "modelSampleStub", not_run: "modelSampleNotRun" } as const)[item.mode])}</td>
+              <td>{([
+                ["requirementIdMatches", "modelSampleRequirementCheck"], ["expectedChecksPresent", "modelSampleExpectedCheck"],
+                ["noDuplicateChecks", "modelSampleDuplicateCheck"], ["evidenceRequired", "modelSampleEvidenceCheck"],
+              ] as const).map(([field, key]) => <div key={field}>{t(locale, key)}: {t(locale, item.checks[field] === null ? "modelSampleUnchecked" : item.checks[field] ? "modelSampleMet" : "modelSampleUnmet")}</div>)}</td>
+              <td>{item.sampleId}<br /><small>{item.createdAt}</small><br /><small>{item.configurationStale ? t(locale, "modelSampleStale") : t(locale, "modelSampleCurrent")}</small></td>
+            </tr>
+          ))}{currentSampleHistory?.items.length === 0 ? <tr><td colSpan={4}>{t(locale, "modelSampleEmpty")}</td></tr> : null}</tbody>
+        </table></div>
+      </SectionCard>
     </div>
   );
 }

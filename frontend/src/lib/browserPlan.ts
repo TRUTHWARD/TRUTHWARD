@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 export type BrowserActionType = "navigate" | "fill" | "click" | "assert_visible" | "assert_text";
 export type BrowserScenarioStatus = "draft" | "needs_input" | "confirmed" | "stale";
+export type BrowserReviewReason = "incorrect" | "duplicate" | "out_of_scope" | "not_executable" | "other";
 
 export type BrowserAcceptance = {
   schemaVersion: "community.scenario-acceptance.v1";
@@ -48,6 +49,8 @@ export type BrowserScenarioDraft = {
   status: BrowserScenarioStatus;
   selected: boolean;
   origin: "generated" | "manual" | "legacy";
+  reviewDecision: "pending" | "accepted" | "rejected" | "not_applicable";
+  reviewReasonCode: BrowserReviewReason | null;
 };
 
 export type BrowserPlanDraft = {
@@ -125,6 +128,12 @@ function readScenario(value: unknown, index: number, fallbackUrl: string): Brows
     ? scenario.actions.map((action, actionIndex) => readAction(action, `${scenarioId}-action-${actionIndex + 1}`))
     : [];
   const acceptance = record(scenario.acceptance);
+  const origin = scenario.origin === "generated" || scenario.origin === "legacy" ? scenario.origin : "manual";
+  const status = scenarioStatus(scenario.status);
+  const reviewDecision = origin !== "generated" ? "not_applicable"
+    : scenario.reviewDecision === "rejected" ? "rejected"
+      : status === "confirmed" ? "accepted" : "pending";
+  const reasons: BrowserReviewReason[] = ["incorrect", "duplicate", "out_of_scope", "not_executable", "other"];
   return {
     scenarioId,
     name: String(scenario.name || `Scenario ${index + 1}`),
@@ -144,9 +153,12 @@ function readScenario(value: unknown, index: number, fallbackUrl: string): Brows
     sourceRefs: referenceArray(scenario.sourceRefs),
     confidence: Number(scenario.confidence ?? 1),
     limitations: stringArray(scenario.limitations),
-    status: scenarioStatus(scenario.status),
+    status,
     selected: scenario.selected !== false,
-    origin: scenario.origin === "generated" || scenario.origin === "legacy" ? scenario.origin : "manual",
+    origin,
+    reviewDecision,
+    reviewReasonCode: reviewDecision === "rejected" && reasons.includes(scenario.reviewReasonCode as BrowserReviewReason)
+      ? scenario.reviewReasonCode as BrowserReviewReason : null,
   };
 }
 
@@ -186,6 +198,8 @@ export function newBrowserScenario(index: number, targetUrl = ""): BrowserScenar
     status: "draft",
     selected: true,
     origin: "manual",
+    reviewDecision: "not_applicable",
+    reviewReasonCode: null,
   };
 }
 
@@ -344,6 +358,8 @@ export function buildBrowserPlan(config: DomainConfiguration, draft: BrowserPlan
     status: scenario.status,
     selected: scenario.selected,
     origin: scenario.origin,
+    reviewDecision: scenario.reviewDecision,
+    reviewReasonCode: scenario.reviewReasonCode,
   }));
   return {
     ...config,

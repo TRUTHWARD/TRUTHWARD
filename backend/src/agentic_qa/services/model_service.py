@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from agentic_qa.domain.enums import ApprovalType, HealthStatus, ModelRole, ProviderType, RiskLevel
-from agentic_qa.domain.models import Approval, GuardrailEvent, Model, ModelCapabilityScan, ModelHealthCheck, ModelRoleBinding
+from agentic_qa.domain.models import Approval, GuardrailEvent, Model, ModelCapabilityScan, ModelHealthCheck, ModelInvocation, ModelRoleBinding
 from agentic_qa.guardrails.base import GuardrailContext
 from agentic_qa.guardrails.result import GuardrailDecision, GuardrailResult
 from agentic_qa.guardrails.runtime.audit import RuntimeGuardrailEngine
@@ -20,14 +20,32 @@ from agentic_qa.infra.audit import write_audit_log
 from agentic_qa.infra.credentials import CredentialResolver
 from agentic_qa.infra.redaction import REDACTION
 from agentic_qa.infra.settings import get_settings
-from agentic_qa.schemas.models import CreateModelRequest, UpdateModelRequest, VisualTargetResolveOutput
+from agentic_qa.schemas.models import CommunityModelSampleOutput, CommunityModelSampleRequest, CreateModelRequest, UpdateModelRequest, VisualTargetResolveOutput
 from agentic_qa.services.approval_service import ApprovalConflictError, ApprovalService
-from agentic_qa.services.common import ServiceContext, paginate_query, paginate_result
-from agentic_qa.services.scope_service import ScopeAuthorizationService
+from agentic_qa.services.common import IdempotencyConflictError, ServiceContext, acquire_transaction_advisory_lock, canonical_hash, paginate_query, paginate_result
+from agentic_qa.services.scope_service import ScopeAuthorizationError, ScopeAuthorizationService
 from agentic_qa.tools.model_gateway import ModelGatewayTool
 
 
 class ModelService:
+    COMMUNITY_SAMPLE_SCHEMA = "community.model-sample-check.v1"
+    COMMUNITY_SAMPLE_REASONS = frozenset({
+        "MODEL_DISABLED", "MODEL_SAMPLE_STUB_USED", "MODEL_SAMPLE_MATCHES", "MODEL_SAMPLE_REVIEW_REQUIRED",
+        "MODEL_SAMPLE_UNAVAILABLE", "MODEL_CREDENTIAL_UNAVAILABLE", "MODEL_PROVIDER_HTTP_ERROR", "MODEL_ADAPTER_FAILURE",
+        "MODEL_PROVIDER_MALFORMED_RESPONSE", "MODEL_OUTPUT_SCHEMA_INVALID", "MODEL_OUTPUT_MALFORMED_JSON",
+        "MODEL_OUTPUT_NOT_JSON", "MODEL_OUTPUT_NOT_OBJECT", "MODEL_OUTPUT_SECRET_SCAN_BLOCKED",
+        "MODEL_OUTPUT_PROMPT_INJECTION_BLOCKED", "MODEL_INPUT_PROMPT_INJECTION_BLOCKED",
+    })
+    COMMUNITY_SAMPLE_PROMPT = (
+        "For the requirement below, return only a JSON object with requirementId, checks, "
+        "and evidenceRequired. checks is a list using valid_login, invalid_login or unknown. "
+        "Evidence must be collected when testing; this request does not run a test."
+    )
+    COMMUNITY_SAMPLE_INPUT = {
+        "requirementId": "SAMPLE-LOGIN-001",
+        "requirement": "Valid login opens the dashboard; invalid login shows an error. Both outcomes need evidence.",
+    }
+
     @staticmethod
     def community_direct_mutation_enabled() -> bool:
         return get_settings().deployment_profile == "oss"
@@ -284,6 +302,199 @@ class ModelService:
             "details": health["details"],
             "guardrailEventRefs": guardrail_refs,
             "auditRefs": [{"type": "audit_log", "id": str(audit_log.id), "action": audit_log.action}],
+        }
+
+    def community_model_sample_history(self, model_id: UUID, context: ServiceContext) -> dict[str, object]:
+        self._require_community_sample_access(context)
+        model = self._require_model(model_id)
+        self._authorize_model_scope(model, context)
+        can_run = False
+        if "model.config.manage" in context.user.capabilities:
+            try:
+                self._authorize_model_scope(model, context, write=True)
+            except ScopeAuthorizationError:
+                pass
+            else:
+                can_run = True
+        rows = list(self.db.scalars(
+            select(ModelInvocation)
+            .where(
+                ModelInvocation.model_id == model.id,
+                ModelInvocation.request_payload["sampleCheckSchema"].as_string() == self.COMMUNITY_SAMPLE_SCHEMA,
+                ModelInvocation.request_payload["projectId"].as_string() == str(model.project_id),
+                ModelInvocation.request_payload["environmentId"].as_string() == (str(model.environment_id) if model.environment_id else None),
+            )
+            .order_by(ModelInvocation.created_at.desc(), ModelInvocation.id.desc())
+            .limit(21)
+        ))
+        return {
+            "modelId": str(model.id),
+            "items": [self._serialize_community_sample(row, model) for row in rows[:20]],
+            "sampleLimit": 20,
+            "partial": len(rows) > 20,
+            "canRun": can_run,
+            "nonAuthoritative": True,
+        }
+
+    def run_community_model_sample(
+        self, model_id: UUID, payload: CommunityModelSampleRequest, context: ServiceContext
+    ) -> dict[str, object]:
+        self._require_community_sample_access(context)
+        if "model.config.manage" not in context.user.capabilities:
+            raise PermissionError("MODEL_SAMPLE_CAPABILITY_REQUIRED")
+        model = self._require_model(model_id)
+        self._authorize_model_scope(model, context, write=True)
+        intent_hash = canonical_hash({"actorId": str(context.user.id), "key": payload.idempotencyKey})
+        request_hash = canonical_hash({"modelId": str(model_id), "sampleId": payload.sampleId})
+        acquire_transaction_advisory_lock(self.db, "community-model-sample", intent_hash)
+        prior = self.db.scalar(select(ModelInvocation).where(
+            ModelInvocation.request_payload["sampleCheckSchema"].as_string() == self.COMMUNITY_SAMPLE_SCHEMA,
+            ModelInvocation.request_payload["sampleIntentHash"].as_string() == intent_hash,
+        ))
+        if prior is not None:
+            if prior.request_payload.get("sampleRequestHash") != request_hash:
+                raise IdempotencyConflictError("MODEL_SAMPLE_IDEMPOTENCY_CONFLICT")
+            if (
+                prior.request_payload.get("projectId") != str(model.project_id)
+                or prior.request_payload.get("environmentId") != (str(model.environment_id) if model.environment_id else None)
+            ):
+                raise IdempotencyConflictError("MODEL_SAMPLE_SCOPE_CHANGED")
+            result = self._serialize_community_sample(prior, model, deduplicated=True)
+            self.db.commit()
+            return result
+        locked_model = self.db.scalar(
+            select(Model).where(Model.id == model_id).with_for_update().execution_options(populate_existing=True)
+        )
+        if locked_model is None:
+            raise ValueError("model not found")
+        model = locked_model
+        self._authorize_model_scope(model, context, write=True)
+        configuration_hash = self._community_sample_configuration_hash(model)
+        sample_hash = canonical_hash({
+            "sampleId": payload.sampleId,
+            "prompt": self.COMMUNITY_SAMPLE_PROMPT,
+            "input": self.COMMUNITY_SAMPLE_INPUT,
+            "outputSchema": CommunityModelSampleOutput.model_json_schema(),
+        })
+        raw = ModelGatewayTool(self.db).invoke_json(
+            trace_id=UUID(context.trace_id),
+            execution_id=None,
+            role=ModelRole.PRIMARY,
+            prompt=self.COMMUNITY_SAMPLE_PROMPT,
+            payload={"taskType": self.COMMUNITY_SAMPLE_SCHEMA, "sample": dict(self.COMMUNITY_SAMPLE_INPUT), "maxTokens": 256},
+            validator=CommunityModelSampleOutput,
+            request_id=context.request_id,
+            timeout_seconds=5.0,
+            max_provider_retries=0,
+            project_id=model.project_id,
+            environment_id=model.environment_id,
+            model_id=model.id,
+        )
+        # Replace the pending gateway record before its first flush: no provider
+        # output, error text, credential ref or client idempotency key is retained.
+        invocation = next(
+            row for row in self.db.new
+            if isinstance(row, ModelInvocation) and str(row.id) == raw["modelInvocationId"]
+        )
+        invocation.model_id = model.id
+        invocation.request_payload = {
+            "sampleCheckSchema": self.COMMUNITY_SAMPLE_SCHEMA,
+            "sampleId": payload.sampleId,
+            "sampleHash": sample_hash,
+            "sampleIntentHash": intent_hash,
+            "sampleRequestHash": request_hash,
+            "configurationHash": configuration_hash,
+            "projectId": str(model.project_id),
+            "environmentId": str(model.environment_id) if model.environment_id else None,
+            "timeoutSeconds": 5,
+            "maxProviderRetries": 0,
+            "maxTokens": 256,
+        }
+        safe = self._community_sample_result(raw, enabled=model.enabled)
+        invocation.response_payload = safe
+        invocation.error_message = None if safe["status"] == "completed" else str(safe["reasonCode"])
+        invocation.success = safe["status"] == "completed"
+        self._authorize_model_scope(model, context, write=True)
+        write_audit_log(
+            self.db, context.user.id, "community.model_sample.create", "model", str(model.id),
+            context.request_id, context.trace_id,
+            {"checkId": str(invocation.id), "sampleId": payload.sampleId, "configurationHash": configuration_hash,
+             "status": safe["status"], "reasonCode": safe["reasonCode"]},
+        )
+        self.db.commit()
+        return self._serialize_community_sample(invocation, model)
+
+    @staticmethod
+    def _require_community_sample_access(context: ServiceContext) -> None:
+        if context.user.edition != "community" or get_settings().deployment_profile != "oss":
+            raise PermissionError("COMMUNITY_MODEL_SAMPLE_REQUIRED")
+
+    @staticmethod
+    def _community_sample_configuration_hash(model: Model) -> str:
+        return canonical_hash({
+            "modelId": str(model.id), "projectId": str(model.project_id),
+            "environmentId": str(model.environment_id) if model.environment_id else None,
+            "provider": model.provider.value, "model": model.model_name, "baseUrl": model.base_url,
+            "credentialRef": model.api_key_ref, "enabled": model.enabled,
+            "config": model.config, "capabilities": model.capabilities,
+        })
+
+    @staticmethod
+    def _community_sample_result(raw: dict[str, object], *, enabled: bool) -> dict[str, object]:
+        checks: dict[str, bool | None] = {"requirementIdMatches": None, "expectedChecksPresent": None, "noDuplicateChecks": None, "evidenceRequired": None}
+        mode = "live" if raw.get("mode") == "live" else "stub"
+        if not enabled:
+            status, reason, mode = "unavailable", "MODEL_DISABLED", "not_run"
+        elif mode == "stub":
+            status, reason = "degraded", "MODEL_SAMPLE_STUB_USED"
+        elif raw.get("status") == "completed" and raw.get("success") is True:
+            output = CommunityModelSampleOutput.model_validate(raw["output"])
+            checks = {
+                "requirementIdMatches": output.requirementId == "SAMPLE-LOGIN-001",
+                "expectedChecksPresent": {"valid_login", "invalid_login"}.issubset(output.checks),
+                "noDuplicateChecks": len(output.checks) == len(set(output.checks)),
+                "evidenceRequired": output.evidenceRequired,
+            }
+            status = "completed"
+            reason = "MODEL_SAMPLE_MATCHES" if all(checks.values()) else "MODEL_SAMPLE_REVIEW_REQUIRED"
+        else:
+            limitations = raw.get("limitations")
+            reason = next((item for item in limitations if isinstance(item, str) and item in ModelService.COMMUNITY_SAMPLE_REASONS), "MODEL_SAMPLE_UNAVAILABLE") if isinstance(limitations, list) else "MODEL_SAMPLE_UNAVAILABLE"
+            status = "invalid_output" if raw.get("status") == "invalid" else "unavailable"
+            if reason in {"MODEL_CREDENTIAL_UNAVAILABLE", "MODEL_INPUT_PROMPT_INJECTION_BLOCKED"}:
+                mode = "not_run"
+        latency = raw.get("latencyMs")
+        return {
+            "status": status, "mode": mode, "reasonCode": reason, "checks": checks,
+            "latencyMs": max(0, latency) if isinstance(latency, int) and not isinstance(latency, bool) else 0,
+            "nonAuthoritative": True, "activationEligible": False,
+        }
+
+    def _serialize_community_sample(
+        self, invocation: ModelInvocation, model: Model, *, deduplicated: bool = False
+    ) -> dict[str, object]:
+        snapshot = invocation.request_payload
+        result = invocation.response_payload
+        check_names = ("requirementIdMatches", "expectedChecksPresent", "noDuplicateChecks", "evidenceRequired")
+        checks = result.get("checks")
+        if (
+            result.get("status") not in {"completed", "degraded", "unavailable", "invalid_output"}
+            or result.get("mode") not in {"live", "stub", "not_run"}
+            or result.get("reasonCode") not in self.COMMUNITY_SAMPLE_REASONS
+            or not isinstance(checks, dict)
+            or any(not isinstance(checks.get(name), (bool, type(None))) for name in check_names)
+        ):
+            raise RuntimeError("MODEL_SAMPLE_RECORD_INVALID")
+        return {
+            "status": result["status"], "mode": result["mode"], "reasonCode": result["reasonCode"],
+            "checks": {name: checks.get(name) for name in check_names},
+            "latencyMs": result["latencyMs"], "nonAuthoritative": True, "activationEligible": False,
+            "schemaVersion": self.COMMUNITY_SAMPLE_SCHEMA,
+            "checkId": str(invocation.id), "modelId": str(model.id),
+            "sampleId": snapshot["sampleId"], "sampleHash": snapshot["sampleHash"],
+            "configurationHash": snapshot["configurationHash"],
+            "configurationStale": snapshot["configurationHash"] != self._community_sample_configuration_hash(model),
+            "createdAt": invocation.created_at.isoformat(), "deduplicated": deduplicated,
         }
 
     def capability_scan(self, model_id: UUID, context: ServiceContext) -> dict[str, object]:

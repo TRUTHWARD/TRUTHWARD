@@ -9,6 +9,7 @@ from pydantic import TypeAdapter
 from agentic_qa.api.deps import any_capability_dependency, capability_dependency, get_current_user, get_db, get_request_id, get_trace_id
 from agentic_qa.api.responses import success_response
 from agentic_qa.schemas.models import (
+    CommunityModelSampleRequest,
     CreateModelRequest,
     ModelGovernanceActionRequest,
     ModelInvokeRequest,
@@ -17,8 +18,9 @@ from agentic_qa.schemas.models import (
     UpdateModelRequest,
     VisualTargetResolveRequest,
 )
-from agentic_qa.services.common import ServiceContext
+from agentic_qa.services.common import IdempotencyConflictError, ServiceContext
 from agentic_qa.services.model_service import ModelService
+from agentic_qa.services.scope_service import ScopeAuthorizationError
 
 
 router = APIRouter(tags=["models"])
@@ -258,6 +260,41 @@ def get_model(request: Request, model_id: UUID, db=Depends(get_db), user=Depends
         )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return success_response(request, data)
+
+
+@router.get("/models/{model_id}/sample-checks")
+def community_model_sample_history(request: Request, model_id: UUID, db=Depends(get_db), user=Depends(get_current_user)) -> dict[str, object]:
+    try:
+        data = ModelService(db).community_model_sample_history(
+            model_id, ServiceContext(user=user, request_id=get_request_id(request), trace_id=get_trace_id(request)),
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except ScopeAuthorizationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.code) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="model not found") from exc
+    return success_response(request, data)
+
+
+@router.post("/models/{model_id}/sample-checks")
+def run_community_model_sample(
+    request: Request, model_id: UUID, payload: CommunityModelSampleRequest,
+    db=Depends(get_db), user=Depends(capability_dependency("model.config.manage")),
+) -> dict[str, object]:
+    try:
+        data = ModelService(db).run_community_model_sample(
+            model_id, payload, ServiceContext(user=user, request_id=get_request_id(request), trace_id=get_trace_id(request)),
+        )
+    except IdempotencyConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except ScopeAuthorizationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.code) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="model not found") from exc
     return success_response(request, data)
 
 

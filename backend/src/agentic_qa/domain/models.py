@@ -3930,6 +3930,39 @@ class ExecutionTask(Base, TimestampMixin):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class CommunityFailureReview(Base):
+    __tablename__ = "community_failure_reviews"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome IN ('useful', 'misleading', 'insufficient_evidence', 'uncertain')",
+            name="chk_community_failure_review_outcome",
+        ),
+        UniqueConstraint("reviewer_id", "idempotency_key", name="uq_community_failure_review_intent"),
+        UniqueConstraint(
+            "task_id", "reviewer_id", "suggestion_hash",
+            name="uq_community_failure_review_actor_suggestion",
+        ),
+        Index("idx_community_failure_reviews_execution", "execution_id", "task_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    execution_id: Mapped[UUID] = mapped_column(ForeignKey("executions.id", ondelete="RESTRICT"), nullable=False)
+    task_id: Mapped[UUID] = mapped_column(ForeignKey("execution_tasks.id", ondelete="RESTRICT"), nullable=False)
+    reviewer_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    suggestion_hash: Mapped[str] = mapped_column(String(80), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(32), nullable=False)
+    evidence_refs: Mapped[list[dict[str, str]]] = mapped_column(JSON, default=list, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    request_hash: Mapped[str] = mapped_column(String(80), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+@event.listens_for(CommunityFailureReview, "before_update")
+@event.listens_for(CommunityFailureReview, "before_delete")
+def _protect_community_failure_review_mutation(*_: Any, **__: Any) -> None:
+    raise ValueError("Community failure reviews are append-only")
+
+
 class ExecutionMetric(Base):
     __tablename__ = "execution_metrics"
     __table_args__ = (

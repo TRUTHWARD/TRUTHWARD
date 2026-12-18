@@ -62,6 +62,13 @@ class ModelAdapter(ABC):
         configured = max(int(self.model.config.get("maxRetries", 2)), 0)
         return configured if override is None else min(configured, max(override, 0))
 
+    @staticmethod
+    def _output_token_limit(payload: dict[str, Any]) -> int | None:
+        requested = payload.get("maxTokens")
+        if not isinstance(requested, int) or isinstance(requested, bool):
+            return None
+        return min(max(requested, 1), 4096)
+
     def _failure_response(
         self,
         *,
@@ -160,6 +167,7 @@ class OpenAICompatibleAdapter(ModelAdapter):
                     ],
                     "response_format": {"type": "json_object"},
                     "temperature": self.model.config.get("temperature", 0.2),
+                    **({"max_tokens": self._output_token_limit(payload)} if self._output_token_limit(payload) is not None else {}),
                 },
                 timeout_seconds=self._timeout_seconds(timeout_seconds),
                 max_retries=self._max_retries(max_retries),
@@ -233,6 +241,7 @@ class OllamaAdapter(ModelAdapter):
                     "prompt": f"{prompt}\n\nInput:\n{payload}",
                     "format": "json",
                     "stream": False,
+                    **({"options": {"num_predict": self._output_token_limit(payload)}} if self._output_token_limit(payload) is not None else {}),
                 },
                 timeout_seconds=self._timeout_seconds(timeout_seconds),
                 max_retries=self._max_retries(max_retries),

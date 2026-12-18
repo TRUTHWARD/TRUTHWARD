@@ -37,6 +37,10 @@ _VALIDATION_LIMITATIONS = frozenset(
         "BUSINESS_ASSERTION_REQUIRED",
     }
 )
+REJECTION_REASONS = (
+    "incorrect", "duplicate", "out_of_scope", "not_executable", "other"
+)
+_REJECTION_REASONS = frozenset(REJECTION_REASONS)
 
 
 class ExecutableScenarioError(ValueError):
@@ -227,6 +231,8 @@ def generated_collection(
                 "status": "needs_input",
                 "selected": True,
                 "origin": "generated",
+                "reviewDecision": "pending",
+                "reviewReasonCode": None,
             }
         )
 
@@ -599,6 +605,30 @@ def _normalize_scenario(
     }
     if acceptance is not None:
         scenario["acceptance"] = acceptance
+    if scenario["origin"] == "generated":
+        review_decision = str(raw.get("reviewDecision") or "pending")
+        if review_decision not in {"pending", "accepted", "rejected"}:
+            raise ExecutableScenarioError("EXECUTABLE_REVIEW_DECISION_INVALID")
+        reason = raw.get("reviewReasonCode")
+        if review_decision == "rejected":
+            if not isinstance(reason, str) or reason not in _REJECTION_REASONS:
+                raise ExecutableScenarioError("EXECUTABLE_REVIEW_REASON_REQUIRED")
+            if requested_status == "confirmed":
+                raise ExecutableScenarioError("EXECUTABLE_REJECTED_SCENARIO_CONFIRMED")
+            scenario["selected"] = False
+        else:
+            if reason is not None and reason != "":
+                raise ExecutableScenarioError("EXECUTABLE_REVIEW_REASON_INVALID")
+            review_decision = "accepted" if status == "confirmed" else "pending"
+            reason = None
+        if source_changed:
+            review_decision = "pending"
+            reason = None
+        scenario["reviewDecision"] = review_decision
+        scenario["reviewReasonCode"] = reason
+    else:
+        scenario["reviewDecision"] = "not_applicable"
+        scenario["reviewReasonCode"] = None
     scenario["contentHash"] = canonical_hash(
         {key: value for key, value in scenario.items() if key != "contentHash"}
     )
@@ -802,4 +832,173 @@ __all__ = [
     "normalize_collection",
     "normalize_functional_config",
     "source_fingerprint",
+    "plan_quality_projection",
+    "project_quality_aggregate",
 ]
+
+
+_MODES = frozenset({"model", "deterministic_fallback", "managed_runtime"})
+_MODEL_STATUSES = frozenset(
+    {"completed", "degraded", "failed", "invalid_output", "unavailable", "blocked"}
+)
+
+
+def plan_quality_projection(
+    generated_plan: dict[str, Any] | None,
+    functional_config: dict[str, Any] | None,
+) -> dict[str, object]:
+    generated = generated_plan or {}
+    frozen_collection = generated.get("executableScenarios")
+    frozen_scenarios = (
+        frozen_collection.get("scenarios")
+        if isinstance(frozen_collection, dict)
+        else None
+    )
+    frozen_ids = list(
+        dict.fromkeys(
+            str(item.get("scenarioId"))
+            for item in (frozen_scenarios if isinstance(frozen_scenarios, list) else [])
+            if isinstance(item, dict) and item.get("scenarioId")
+        )
+    )
+    current_collection = (functional_config or {}).get("executableScenarios")
+    current_scenarios = (
+        current_collection.get("scenarios")
+        if isinstance(current_collection, dict)
+        else None
+    )
+    current_by_id = {
+        str(item["scenarioId"]): item
+        for item in (current_scenarios if isinstance(current_scenarios, list) else [])
+        if isinstance(item, dict) and item.get("scenarioId")
+    }
+    source_changed = bool(
+        isinstance(current_collection, dict) and current_collection.get("sourceChanged")
+    )
+    accepted = rejected = stale = missing = needs_input = source_linked = 0
+    exact_duplicates = 0
+    reason_counts = {reason: 0 for reason in REJECTION_REASONS}
+    seen_content: set[tuple[str, str]] = set()
+    for scenario_id in frozen_ids:
+        item = current_by_id.get(scenario_id)
+        if item is None:
+            missing += 1
+            continue
+        status = str(item.get("status") or "draft")
+        if source_changed or status == "stale":
+            stale += 1
+        elif status == "confirmed" and (
+            item.get("reviewDecision") == "accepted"
+            or item.get("reviewDecision") is None  # earlier saved candidates
+        ):
+            accepted += 1
+        elif item.get("reviewDecision") == "rejected":
+            rejected += 1
+            reason = str(item.get("reviewReasonCode") or "")
+            if reason in reason_counts:
+                reason_counts[reason] += 1
+        if status == "needs_input":
+            needs_input += 1
+        if item.get("sourceRefs"):
+            source_linked += 1
+        identity = (
+            str(item.get("name") or "").strip().casefold(),
+            str(item.get("goal") or "").strip().casefold(),
+        )
+        if any(identity):
+            if identity in seen_content:
+                exact_duplicates += 1
+            seen_content.add(identity)
+
+    metadata = generated.get("generationMetadata")
+    metadata = metadata if isinstance(metadata, dict) else {}
+    generation: dict[str, dict[str, object]] = {}
+    for role in ("planner", "generator"):
+        record = metadata.get(role)
+        record = record if isinstance(record, dict) else {}
+        raw_mode = str(record.get("executionMode") or "")
+        raw_status = str(record.get("modelStatus") or "")
+        generation[role] = {
+            "executionMode": raw_mode if raw_mode in _MODES else "unknown",
+            "modelStatus": raw_status if raw_status in _MODEL_STATUSES else "unknown",
+            "fallbackUsed": record.get("fallbackUsed") is True,
+        }
+    coverage = generated.get("coverageReview")
+    coverage = coverage if isinstance(coverage, dict) else {}
+    coverage_status = str(coverage.get("status") or "")
+    total = len(frozen_ids)
+    return {
+        "schemaVersion": "community.plan-quality-feedback.v1",
+        "basis": "frozen_generated_scenario_ids_and_saved_review",
+        "generatedCandidateCount": total,
+        "acceptedCount": accepted,
+        "rejectedCount": rejected,
+        "pendingCount": total - accepted - rejected,
+        "staleCount": stale,
+        "missingCount": missing,
+        "needsInputCount": needs_input,
+        "sourceLinkedCount": source_linked,
+        "exactDuplicateCount": exact_duplicates,
+        "rejectionReasonCounts": reason_counts,
+        "generation": generation,
+        "coverageObservationStatus": (
+            coverage_status
+            if coverage_status in {"approved", "needs_review"}
+            else "not_measured"
+        ),
+        "coverageAuthoritative": False,
+        "executionPassMeasured": False,
+        "activationEligible": False,
+    }
+
+def project_quality_aggregate(
+    projections: list[dict[str, object]],
+    *,
+    project_id: str,
+    total_plan_count: int,
+    sample_limit: int,
+) -> dict[str, object]:
+    numeric_fields = (
+        "generatedCandidateCount",
+        "acceptedCount",
+        "rejectedCount",
+        "pendingCount",
+        "staleCount",
+        "missingCount",
+        "needsInputCount",
+        "sourceLinkedCount",
+        "exactDuplicateCount",
+    )
+
+    def count(item: dict[str, object], field: str) -> int:
+        value = item.get(field, 0)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            raise ValueError("Invalid plan quality count")
+        return value
+
+    def reason_count(item: dict[str, object], reason: str) -> int:
+        counts = item.get("rejectionReasonCounts")
+        return int(counts.get(reason) or 0) if isinstance(counts, dict) else 0
+
+    return {
+        "schemaVersion": "community.project-plan-quality-feedback.v1",
+        "projectId": project_id,
+        "totalPlanCount": total_plan_count,
+        "sampledPlanCount": len(projections),
+        "sampleLimit": sample_limit,
+        "partial": total_plan_count > len(projections),
+        **{
+            field: sum(count(item, field) for item in projections)
+            for field in numeric_fields
+        },
+        "rejectionReasonCounts": {
+            reason: sum(
+                reason_count(item, reason)
+                for item in projections
+            )
+            for reason in REJECTION_REASONS
+        },
+        "coverageAuthoritative": False,
+        "executionPassMeasured": False,
+        "activationEligible": False,
+    }

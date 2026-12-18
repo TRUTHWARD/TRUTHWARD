@@ -197,6 +197,28 @@ describe("browser plan editing", () => {
     expect(collection.scenarios[0].actions[0].semanticTarget.url).toBe("https://example.test/checkout");
   });
 
+  it("records a rejection reason and keeps the generated candidate unselected", async () => {
+    const scenario = newBrowserScenario(0, "https://example.test");
+    scenario.origin = "generated";
+    scenario.reviewDecision = "pending";
+    scenario.actions[0].name = "Submit";
+    const config = buildBrowserPlan({}, {
+      ...readBrowserPlan({}), mode: "scenarios", scenarios: [scenario],
+    }, "low");
+    const update = workflow(config);
+    fireEvent.change(screen.getByLabelText("Reject candidate with a reason 1"), { target: { value: "duplicate" } });
+    expect(screen.getByLabelText("Select scenario 1")).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Update plan", exact: true }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith("plan", expect.objectContaining({
+      domainConfig: expect.objectContaining({ functional: expect.objectContaining({
+        actualExecution: false,
+        executableScenarios: expect.objectContaining({ scenarios: [expect.objectContaining({
+          reviewDecision: "rejected", reviewReasonCode: "duplicate", selected: false,
+        })] }),
+      }) }),
+    })));
+  });
+
   it.each(["file:///tmp/page", "https://user:password@example.test", "javascript:alert(1)"])("rejects unsafe template URL %s", targetUrl => {
     const scenario = newBrowserScenario(0, targetUrl);
     scenario.status = "confirmed";

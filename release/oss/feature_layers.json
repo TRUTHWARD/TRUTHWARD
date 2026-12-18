@@ -93,7 +93,7 @@
       "layer": "oss_core",
       "runtimeStatus": "implemented_project_environment_multi_model",
       "sourceIsolationStatus": "community_direct_config_separate_from_enterprise_governance",
-      "targetOperations": ["configure local model", "configure OpenAI-compatible endpoint", "use BYOK secret reference", "test connectivity"],
+      "targetOperations": ["configure local model", "configure OpenAI-compatible endpoint", "use BYOK secret reference", "test connectivity", "run an owner/admin scoped fixed model sample check", "inspect safe scoped sample history and configuration staleness"],
       "enterpriseExtensions": ["multi-provider policy routing", "organization budgets", "challenger policy", "approval-backed provider governance"],
       "sections": [
         {"id": "model-config", "currentExposure": "visible", "targetExposure": "visible"}
@@ -104,7 +104,7 @@
       "layer": "oss_core",
       "runtimeStatus": "requirement_intake_library_generated_executable_scenarios_plan_and_exploratory_workflow_implemented",
       "sourceIsolationStatus": "community_requirement_intake_plan_workflow_and_exploratory_routes_composed",
-      "targetOperations": ["paste requirements", "upload text, Word, or PDF requirements", "extract scanned PDF or image text through bounded OCR", "import public HTTPS or scoped connector documents", "search and select the project-scoped requirement library", "create test plan", "generate browser scenario candidates from requirement-derived test cases", "review and confirm multi-scenario multi-action browser tests", "create exploratory session", "upload sanitized exploratory PNG, JPEG, or WebP evidence", "inspect human-readable exploratory traceability", "run a basic workflow"],
+      "targetOperations": ["paste requirements", "upload text, Word, or PDF requirements", "extract scanned PDF or image text through bounded OCR", "import public HTTPS or scoped connector documents", "search and select the project-scoped requirement library", "create test plan", "generate browser scenario candidates from requirement-derived test cases", "review, reject with reason, or confirm generated browser candidates", "inspect scoped plan quality feedback counts", "review and confirm multi-scenario multi-action browser tests", "create exploratory session", "upload sanitized exploratory PNG, JPEG, or WebP evidence", "inspect human-readable exploratory traceability", "run a basic workflow"],
       "enterpriseExtensions": ["bulk AI governance", "organization approval templates"],
       "sections": [
         {"id": "requirement-intake", "currentExposure": "visible", "targetExposure": "visible"},
@@ -119,7 +119,7 @@
       "layer": "oss_core",
       "runtimeStatus": "implemented_bounded_local_execution",
       "sourceIsolationStatus": "community_execution_and_work_item_routes_composed",
-      "targetOperations": ["select confirmed browser scenarios for a run", "freeze each selected scenario into an execution task", "start basic local execution", "cancel execution", "inspect finding", "update finding state", "create and transition work item"],
+      "targetOperations": ["select confirmed browser scenarios for a run", "freeze each selected scenario into an execution task", "start basic local execution", "cancel execution", "inspect read-only failure review suggestions from persisted facts", "record owner/admin human review of the current failure suggestion", "inspect scoped suggestion review counts", "inspect finding", "update finding state", "create and transition work item"],
       "enterpriseExtensions": ["distributed execution", "elastic queue policy", "organization SLA automation"],
       "sections": [
         {"id": "execution-dashboard", "currentExposure": "visible", "targetExposure": "visible"},

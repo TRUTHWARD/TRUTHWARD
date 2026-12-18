@@ -26,7 +26,7 @@
     },
     {
       "path": "frontend/package-lock.json",
-      "normalizedSha256": "9de14c785b723e85bb15dc6fcfeb8a5292cc0b351e426fa674621fe62a8a8638"
+      "normalizedSha256": "0d124bd2a4f7799599a074a8448b1e446587703718804bb53945aa4feee80ad7"
     }
   ],
   "directRuntimeDependencies": [

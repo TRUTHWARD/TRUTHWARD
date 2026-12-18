@@ -43,6 +43,7 @@ from agentic_qa.domain.models import (
     CanonicalGraphStalenessAssessment,
     ChangeSetRecord,
     CodeChangeSetRecord,
+    CommunityFailureReview,
     Execution,
     ExecutionArtifact,
     ExecutionLog,
@@ -82,6 +83,7 @@ from agentic_qa.infra.redaction import redact_sensitive_data, redact_sensitive_t
 from agentic_qa.infra.settings import get_settings
 from agentic_qa.infra.trace import traced_operation
 from agentic_qa.schemas.contracts import ContractValidationError, validate_contract
+from agentic_qa.schemas.executions import CommunityFailureReviewRequest
 from agentic_qa.schemas.gate_evaluator import GateInputContract, GateResultContract
 from agentic_qa.schemas.models import VisualTargetResolveOutput
 from agentic_qa.schemas.selective_replay import (
@@ -132,8 +134,14 @@ class _GateInputs:
     integrity_issues: tuple[dict[str, str], ...] = ()
 
 
+class CommunityFailureReviewConflict(ValueError):
+    """A review intent is stale, duplicated with different input, or incomplete."""
+
+
 class ExecutionService(SelectiveReplayQueryService):
     PUBLIC_RUNTIME_REF_LIMIT = 100
+    COMMUNITY_FAILURE_TASK_LIMIT = 100
+    COMMUNITY_FAILURE_FINDING_LIMIT = 300
     GATE_INPUT_INLINE_MAX_BYTES = 64 * 1024 * 1024
 
     def __init__(
@@ -302,6 +310,301 @@ class ExecutionService(SelectiveReplayQueryService):
                 ref_limit=self.PUBLIC_RUNTIME_REF_LIMIT,
             ),
         )
+
+    def community_failure_suggestions(
+        self, execution_id: UUID, context: ServiceContext
+    ) -> dict[str, object]:
+        """Read-only, deterministic hints from persisted facts; never run Triage."""
+        execution = self._require_execution(execution_id)
+        self.authorize_execution_scope(execution.id, context)
+        task_rows = list(
+            self.db.scalars(
+                select(ExecutionTask)
+                .where(ExecutionTask.execution_id == execution.id)
+                .order_by(ExecutionTask.created_at.asc(), ExecutionTask.id.asc())
+                .limit(self.COMMUNITY_FAILURE_TASK_LIMIT + 1)
+            )
+        )
+        tasks_truncated = len(task_rows) > self.COMMUNITY_FAILURE_TASK_LIMIT
+        tasks = task_rows[: self.COMMUNITY_FAILURE_TASK_LIMIT]
+        finding_rows = list(
+            self.db.scalars(
+                select(Finding)
+                .where(Finding.execution_id == execution.id)
+                .order_by(Finding.created_at.asc(), Finding.id.asc())
+                .limit(self.COMMUNITY_FAILURE_FINDING_LIMIT + 1)
+            )
+        )
+        findings_truncated = len(finding_rows) > self.COMMUNITY_FAILURE_FINDING_LIMIT
+        findings_by_task: dict[UUID, list[Finding]] = {}
+        for finding in finding_rows[: self.COMMUNITY_FAILURE_FINDING_LIMIT]:
+            if finding.task_id is not None:
+                findings_by_task.setdefault(finding.task_id, []).append(finding)
+        suggestions = [
+            self._community_failure_suggestion(task, findings_by_task.get(task.id, []))
+            for task in tasks
+            if task.status == TaskStatus.FAILED
+        ]
+        review_counts: dict[tuple[UUID, str], dict[str, int]] = {}
+        my_reviews: dict[tuple[UUID, str], str] = {}
+        if suggestions:
+            task_ids = [UUID(str(item["taskId"])) for item in suggestions]
+            hashes = [str(item["suggestionHash"]) for item in suggestions]
+            grouped = self.db.execute(
+                select(
+                    CommunityFailureReview.task_id,
+                    CommunityFailureReview.suggestion_hash,
+                    CommunityFailureReview.outcome,
+                    func.count(CommunityFailureReview.id),
+                )
+                .where(
+                    CommunityFailureReview.execution_id == execution.id,
+                    CommunityFailureReview.task_id.in_(task_ids),
+                    CommunityFailureReview.suggestion_hash.in_(hashes),
+                )
+                .group_by(
+                    CommunityFailureReview.task_id,
+                    CommunityFailureReview.suggestion_hash,
+                    CommunityFailureReview.outcome,
+                )
+            )
+            for task_id, suggestion_hash, outcome, count in grouped:
+                review_counts.setdefault((task_id, suggestion_hash), {})[outcome] = count
+            own_rows = self.db.scalars(
+                select(CommunityFailureReview).where(
+                    CommunityFailureReview.execution_id == execution.id,
+                    CommunityFailureReview.reviewer_id == context.user.id,
+                    CommunityFailureReview.task_id.in_(task_ids),
+                    CommunityFailureReview.suggestion_hash.in_(hashes),
+                )
+            )
+            my_reviews = {
+                (row.task_id, row.suggestion_hash): row.outcome for row in own_rows
+            }
+        outcome_totals = {name: 0 for name in (
+            "useful", "misleading", "insufficient_evidence", "uncertain"
+        )}
+        reviewed_tasks = 0
+        for suggestion in suggestions:
+            key = (UUID(str(suggestion["taskId"])), str(suggestion["suggestionHash"]))
+            counts = review_counts.get(key, {})
+            suggestion["reviewSummary"] = {
+                "total": sum(counts.values()),
+                "outcomes": {name: counts.get(name, 0) for name in outcome_totals},
+                "myOutcome": my_reviews.get(key),
+            }
+            if counts:
+                reviewed_tasks += 1
+            for outcome, count in counts.items():
+                outcome_totals[outcome] += count
+        in_progress = execution.status in {
+            TaskStatus.QUEUED, TaskStatus.RUNNING, TaskStatus.ANALYZING
+        }
+        incomplete = tasks_truncated or findings_truncated or in_progress
+        unexplained_failure = execution.status == TaskStatus.FAILED and not suggestions
+        if incomplete or unexplained_failure:
+            observation_status = "partial"
+            reason_code = (
+                "FACT_SAMPLE_LIMIT" if tasks_truncated or findings_truncated
+                else "EXECUTION_IN_PROGRESS" if in_progress
+                else "FAILED_EXECUTION_WITHOUT_FAILED_TASK"
+            )
+        elif suggestions:
+            observation_status = "ready"
+            reason_code = None
+        else:
+            observation_status = "not_applicable"
+            reason_code = "NO_FAILED_TASKS"
+        can_review = False
+        if (
+            observation_status == "ready"
+            and context.user.edition == "community"
+            and "executions.manage" in context.user.capabilities
+        ):
+            try:
+                self.authorize_execution_scope(execution.id, context, write=True)
+            except ValueError:
+                pass
+            else:
+                can_review = True
+        return {
+            "schemaVersion": "community.failure-suggestions.v1",
+            "executionId": str(execution.id),
+            "observationStatus": observation_status,
+            "reasonCode": reason_code,
+            "suggestions": suggestions,
+            "taskSampleLimit": self.COMMUNITY_FAILURE_TASK_LIMIT,
+            "findingSampleLimit": self.COMMUNITY_FAILURE_FINDING_LIMIT,
+            "reviewSummary": {
+                "total": sum(outcome_totals.values()),
+                "reviewedTaskCount": reviewed_tasks,
+                "suggestionCount": len(suggestions),
+                "outcomes": outcome_totals,
+            },
+            "canReview": can_review,
+            "nonAuthoritative": True,
+            "reviewRequired": bool(suggestions) or incomplete or unexplained_failure,
+            "rootCauseConfirmed": False,
+            "modelInvoked": False,
+            "productionApplied": False,
+        }
+
+    @staticmethod
+    def _community_failure_suggestion(
+        task: ExecutionTask, findings: list[Finding]
+    ) -> dict[str, object]:
+        payload = task.result_payload if isinstance(task.result_payload, dict) else {}
+        raw_tool_status = payload.get("toolStatus")
+        tool_status = raw_tool_status if isinstance(raw_tool_status, str) and raw_tool_status in {
+            "ok", "findings_detected", "threshold_exceeded", "tool_error", "infra_error",
+            "timeout", "partial", "unavailable",
+        } else "unknown"
+        raw_mode = payload.get("executionMode")
+        execution_mode = raw_mode if isinstance(raw_mode, str) and raw_mode in {
+            "actual", "simulated"
+        } else "unknown"
+        if findings:
+            reason_code, next_action = "NORMALIZED_FINDING_REVIEW", "inspect_finding"
+        elif tool_status in {"unavailable", "infra_error"}:
+            reason_code, next_action = "RUNNER_AVAILABILITY_REVIEW", "verify_runner_availability"
+        elif tool_status == "timeout":
+            reason_code, next_action = "RUNNER_TIMEOUT_REVIEW", "inspect_timeout_evidence"
+        elif payload.get("executionMode") == "simulated" and payload.get("actualExecution") is False:
+            reason_code, next_action = "SIMULATED_RESULT_REVIEW", "confirm_real_execution"
+        else:
+            reason_code, next_action = "TASK_FAILURE_REVIEW", "inspect_task_evidence"
+        suggestion: dict[str, object] = {
+            "taskId": str(task.id),
+            "reasonCode": reason_code,
+            "suggestedNextActionCode": next_action,
+            "toolStatus": tool_status,
+            "evidenceRefs": [
+                {"type": "execution_task", "id": str(task.id)},
+                *[{"type": "finding", "id": str(item.id)} for item in findings[:3]],
+            ],
+            "reviewRequired": True,
+            "rootCauseConfirmed": False,
+        }
+        suggestion["suggestionHash"] = canonical_hash({
+            "schemaVersion": "community.failure-suggestions.v1",
+            "taskId": suggestion["taskId"],
+            "reasonCode": reason_code,
+            "suggestedNextActionCode": next_action,
+            "toolStatus": tool_status,
+            "evidenceRefs": suggestion["evidenceRefs"],
+            "executionMode": execution_mode,
+            "actualExecution": payload.get("actualExecution") if isinstance(payload.get("actualExecution"), bool) else None,
+        })
+        return suggestion
+
+    def review_community_failure_suggestion(
+        self,
+        execution_id: UUID,
+        task_id: UUID,
+        payload: CommunityFailureReviewRequest,
+        context: ServiceContext,
+    ) -> dict[str, object]:
+        if context.user.edition != "community":
+            raise PermissionError("COMMUNITY_FAILURE_REVIEW_EDITION_REQUIRED")
+        self.authorize_execution_scope(execution_id, context, write=True)
+        task = self._require_task(task_id)
+        if task.execution_id != execution_id:
+            raise ValueError("task not found")
+        request_hash = canonical_hash({
+            "executionId": str(execution_id),
+            "taskId": str(task_id),
+            "suggestionHash": payload.suggestionHash,
+            "outcome": payload.outcome,
+        })
+        acquire_transaction_advisory_lock(
+            self.db, "community-failure-review-intent", f"{context.user.id}:{payload.idempotencyKey}"
+        )
+        acquire_transaction_advisory_lock(
+            self.db, "community-failure-review", f"{task_id}:{context.user.id}"
+        )
+        prior_intent = self.db.scalar(
+            select(CommunityFailureReview).where(
+                CommunityFailureReview.reviewer_id == context.user.id,
+                CommunityFailureReview.idempotency_key == payload.idempotencyKey,
+            )
+        )
+        if prior_intent is not None:
+            if prior_intent.request_hash != request_hash:
+                raise CommunityFailureReviewConflict("FAILURE_REVIEW_IDEMPOTENCY_CONFLICT")
+            self.db.commit()
+            return self._serialize_community_failure_review(prior_intent, deduplicated=True)
+        projection = self.community_failure_suggestions(execution_id, context)
+        suggestions = projection["suggestions"]
+        if projection["observationStatus"] != "ready" or not isinstance(suggestions, list):
+            raise CommunityFailureReviewConflict("FAILURE_REVIEW_FACTS_INCOMPLETE")
+        suggestion = next(
+            (item for item in suggestions if isinstance(item, dict) and item["taskId"] == str(task_id)),
+            None,
+        )
+        if suggestion is None or suggestion["suggestionHash"] != payload.suggestionHash:
+            raise CommunityFailureReviewConflict("FAILURE_REVIEW_STALE_SUGGESTION")
+        prior_review = self.db.scalar(
+            select(CommunityFailureReview).where(
+                CommunityFailureReview.task_id == task_id,
+                CommunityFailureReview.reviewer_id == context.user.id,
+                CommunityFailureReview.suggestion_hash == payload.suggestionHash,
+            )
+        )
+        if prior_review is not None:
+            raise CommunityFailureReviewConflict("FAILURE_REVIEW_ALREADY_RECORDED")
+        review = CommunityFailureReview(
+            id=uuid4(),
+            execution_id=execution_id,
+            task_id=task_id,
+            reviewer_id=context.user.id,
+            suggestion_hash=payload.suggestionHash,
+            outcome=payload.outcome,
+            evidence_refs=list(suggestion["evidenceRefs"]),
+            idempotency_key=payload.idempotencyKey,
+            request_hash=request_hash,
+        )
+        self.db.add(review)
+        try:
+            write_audit_log(
+                self.db,
+                context.user.id,
+                "community.failure_review.create",
+                "execution_task",
+                str(task_id),
+                context.request_id,
+                context.trace_id,
+                {
+                    "executionId": str(execution_id),
+                    "outcome": payload.outcome,
+                    "suggestionHash": payload.suggestionHash,
+                    "evidenceCount": len(review.evidence_refs),
+                },
+                execution_id=execution_id,
+            )
+            self.db.commit()
+        except IntegrityError as exc:
+            self.db.rollback()
+            raise CommunityFailureReviewConflict("FAILURE_REVIEW_ALREADY_RECORDED") from exc
+        return self._serialize_community_failure_review(review, deduplicated=False)
+
+    @staticmethod
+    def _serialize_community_failure_review(
+        review: CommunityFailureReview, *, deduplicated: bool
+    ) -> dict[str, object]:
+        return {
+            "schemaVersion": "community.failure-review.v1",
+            "reviewId": str(review.id),
+            "executionId": str(review.execution_id),
+            "taskId": str(review.task_id),
+            "suggestionHash": review.suggestion_hash,
+            "outcome": review.outcome,
+            "evidenceRefs": review.evidence_refs,
+            "createdAt": review.created_at.isoformat(),
+            "deduplicated": deduplicated,
+            "nonAuthoritative": True,
+            "rootCauseConfirmed": False,
+            "productionApplied": False,
+        }
 
     def runtime_projection(
         self,
@@ -3790,6 +4093,8 @@ class ExecutionService(SelectiveReplayQueryService):
         return {
             "id": str(task.id),
             "executionId": str(task.execution_id),
+            "scenarioId": task.config["scenarioId"][:255] if isinstance(task.config.get("scenarioId"), str) else None,
+            "scenarioName": task.config["scenarioName"][:255] if isinstance(task.config.get("scenarioName"), str) else None,
             "parentTaskId": str(task.parent_task_id) if task.parent_task_id else None,
             "domain": task.domain.value,
             "taskType": task.task_type,

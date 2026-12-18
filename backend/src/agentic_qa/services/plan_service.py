@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from agentic_qa.agents.base import AgentResult
@@ -84,6 +84,8 @@ from agentic_qa.services.executable_scenario_compiler import (
     generated_collection,
     normalize_functional_config,
     source_fingerprint,
+    plan_quality_projection,
+    project_quality_aggregate,
 )
 from agentic_qa.services.requirement_scope_service import RequirementScopeService
 from agentic_qa.services.skill_runtime import ManagedSkillRuntimeRegistry
@@ -181,6 +183,50 @@ class TestPlanService:
         plan = self._require_plan(plan_id)
         self._authorize_plan(plan, context)
         return self.serialize_plan(plan)
+
+    def project_quality_summary(
+        self, project_id: UUID, context: ServiceContext
+    ) -> dict[str, object]:
+        try:
+            ScopeAuthorizationService(self.db).resolve_project(project_id, context)
+        except ScopeAuthorizationError as exc:
+            raise ValueError("project not found") from exc
+        sample_limit = 200
+        total = int(
+            self.db.scalar(
+                select(func.count(TestPlan.id)).where(TestPlan.project_id == project_id)
+            )
+            or 0
+        )
+        plans = list(
+            self.db.scalars(
+                select(TestPlan)
+                .where(TestPlan.project_id == project_id)
+                .order_by(TestPlan.created_at.desc(), TestPlan.id.desc())
+                .limit(sample_limit)
+            )
+        )
+        functional_by_plan: dict[UUID, dict[str, Any]] = {}
+        if plans:
+            rows = self.db.scalars(
+                select(TestPlanDomain).where(
+                    TestPlanDomain.plan_id.in_([plan.id for plan in plans]),
+                    TestPlanDomain.domain == TestDomain.FUNCTIONAL,
+                )
+            )
+            functional_by_plan = {row.plan_id: dict(row.config or {}) for row in rows}
+        projections = [
+            plan_quality_projection(
+                dict(plan.generated_plan or {}), functional_by_plan.get(plan.id)
+            )
+            for plan in plans
+        ]
+        return project_quality_aggregate(
+            projections,
+            project_id=str(project_id),
+            total_plan_count=total,
+            sample_limit=sample_limit,
+        )
 
     def analyze_coverage(self, plan_id: UUID, context: ServiceContext) -> dict[str, object]:
         plan = self._require_plan(plan_id)
@@ -1753,12 +1799,13 @@ class TestPlanService:
         return StopReason.SERVICE_CAPABILITY_FAILED
 
     def serialize_plan(self, plan: TestPlan, domain_lookup: dict[UUID, list[str]] | None = None) -> dict[str, object]:
+        domain_config = self._plan_domain_config(plan.id)
         return {
             "id": str(plan.id),
             "name": plan.name,
             "status": plan.status.value,
             "domains": (domain_lookup or {}).get(plan.id, self._plan_domains(plan.id)),
-            "domainConfig": self._plan_domain_config(plan.id),
+            "domainConfig": domain_config,
             "riskLevel": plan.risk_level.value,
             "environment": plan.environment,
             "projectId": str(plan.project_id) if plan.project_id else None,
@@ -1769,6 +1816,9 @@ class TestPlanService:
             "requirementScope": plan.requirement_scope,
             "input": plan.input_payload,
             "generatedPlan": plan.generated_plan,
+            "planQualityFeedback": plan_quality_projection(
+                dict(plan.generated_plan or {}), domain_config.get("functional")
+            ),
             "executableScenarioInsights": self._executable_scenario_insights(plan),
             "createdAt": plan.created_at.isoformat(),
             "updatedAt": plan.updated_at.isoformat(),

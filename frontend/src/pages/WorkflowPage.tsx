@@ -7,6 +7,7 @@ import type {
   ExecutionPayload,
   PlanPayload,
   PlanUpdatePayload,
+  ProjectPlanQualityFeedback,
   ProjectItem,
   RequirementClarification,
   RequirementLibraryItem,
@@ -16,7 +17,7 @@ import type {
   RequirementPipelineState,
   WorkflowRunProjection,
 } from "../lib/api";
-import { clearRequirementLibraryPipelineIntent, fetchRequirementLibrary } from "../lib/api";
+import { clearRequirementLibraryPipelineIntent, fetchProjectPlanQualityFeedback, fetchRequirementLibrary } from "../lib/api";
 import { BrowserPlanFields } from "../components/BrowserPlanFields";
 import { browserPlanError, buildBrowserPlan, executableScenarioIds, readBrowserPlan } from "../lib/browserPlan";
 import { Locale, t, userFacingError } from "../i18n";
@@ -189,6 +190,18 @@ export function WorkflowPage({
   const createRequirementLibraryPipeline = onCreateRequirementLibraryPipeline;
   const selectedPipeline = pipelines.find((pipeline) => pipeline.orchestrationId === selectedPipelineId) ?? pipelines[0] ?? null;
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId) ?? plans[0] ?? null;
+  const [projectPlanQualityResult, setProjectPlanQualityResult] = useState<{ projectId: string; data: ProjectPlanQualityFeedback } | null>(null);
+  useEffect(() => {
+    const projectId = selectedPlan?.projectId;
+    if (!projectId) return;
+    let active = true;
+    void fetchProjectPlanQualityFeedback(projectId).then((result) => {
+      if (active) setProjectPlanQualityResult({ projectId, data: result });
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [selectedPlan?.projectId, plans]);
+  const projectPlanQuality = projectPlanQualityResult && projectPlanQualityResult.projectId === selectedPlan?.projectId
+    ? projectPlanQualityResult.data : null;
   const selectedExecution = executions.find((execution) => execution.id === selectedExecutionId) ?? executions[0] ?? null;
   const selectedWorkflowProjection =
     workflowRunProjection
@@ -1160,6 +1173,7 @@ export function WorkflowPage({
               locale={locale}
               value={browserForm}
               insights={selectedPlan?.executableScenarioInsights}
+              quality={selectedPlan?.planQualityFeedback}
               disabled={!canManagePlans || submitting}
               onChange={(value) => {
                 setBrowserForm(value);
@@ -1207,6 +1221,14 @@ export function WorkflowPage({
               ) : null}
             </div>
           </form>
+
+          {projectPlanQuality ? <div className="notice-banner">
+            <strong>{t(locale, "browserProjectQualityTitle")}</strong>
+            <p>{t(locale, "browserQualityGenerated")}: {projectPlanQuality.generatedCandidateCount} · {t(locale, "browserQualityAccepted")}: {projectPlanQuality.acceptedCount} · {t(locale, "browserQualityRejected")}: {projectPlanQuality.rejectedCount} · {t(locale, "browserQualityPending")}: {projectPlanQuality.pendingCount}</p>
+            <p>{t(locale, "browserQualitySourceLinked")}: {projectPlanQuality.sourceLinkedCount} · {t(locale, "browserQualityExactDuplicate")}: {projectPlanQuality.exactDuplicateCount} · {t(locale, "browserQualityNeedsInput")}: {projectPlanQuality.needsInputCount}</p>
+            {projectPlanQuality.partial ? <small>{t(locale, "browserProjectQualityPartial")}</small> : null}
+            <small>{t(locale, "browserQualityNotPassRate")}</small>
+          </div> : null}
 
           <div className="stack-list">
             {plans.map((plan) => (

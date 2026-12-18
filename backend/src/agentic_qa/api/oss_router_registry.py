@@ -59,6 +59,8 @@ community_models_router = _route_subset(
         "delete_model",
         "health_check_model",
         "capability_scan_model",
+        "community_model_sample_history",
+        "run_community_model_sample",
     },
 )
 community_plans_router = _route_subset(
@@ -68,6 +70,7 @@ community_plans_router = _route_subset(
         "create_plan",
         "list_plans",
         "get_plan",
+        "get_project_plan_quality_feedback",
         "update_plan",
         "delete_plan",
         "analyze_plan_coverage",
@@ -108,6 +111,8 @@ community_executions_router = _route_subset(
         "create_regression_presentation",
         "list_executions",
         "get_execution",
+        "get_community_failure_suggestions",
+        "review_community_failure_suggestion",
         "get_progress",
         "cancel_execution",
         "list_tasks",

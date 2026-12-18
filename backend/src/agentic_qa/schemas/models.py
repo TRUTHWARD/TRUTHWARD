@@ -94,6 +94,21 @@ class ModelHealthCheckResponse(BaseModel):
     details: dict[str, Any]
 
 
+class CommunityModelSampleRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sampleId: Literal["login-checks.v1"] = "login-checks.v1"
+    idempotencyKey: str = Field(min_length=8, max_length=120, pattern=r"^[A-Za-z0-9._:-]+$")
+
+
+class CommunityModelSampleOutput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    requirementId: str = Field(min_length=1, max_length=64, pattern=r"^[A-Z0-9-]+$")
+    checks: list[Literal["valid_login", "invalid_login", "unknown"]] = Field(min_length=1, max_length=4)
+    evidenceRequired: bool
+
+
 class CapabilityScanResponse(BaseModel):
     modelId: UUID
     capabilities: dict[str, Any]

@@ -2,7 +2,7 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
     "comment": "Generated from exact Python and npm lockfiles for review only; no dependency payload is bundled.",
-    "created": "2026-12-01T14:14:45Z",
+    "created": "2026-12-18T11:33:16Z",
     "creators": [
       "Tool: truthward-build-oss-sbom/1"
     ]
@@ -11,7 +11,7 @@
   "documentDescribes": [
     "SPDXRef-Package-TRUTHWARD-OSS-Review"
   ],
-  "documentNamespace": "https://truthward.example/spdx/oss-review/ea5ae800dd4c67f232b29b600c604864f2c4683e5e932dffacc508f6d58b1c64",
+  "documentNamespace": "https://truthward.example/spdx/oss-review/c28d5ad0a38c67319b0f38d6f9d8c261ac0935c10e2669b397531bda567c4435",
   "hasExtractedLicensingInfos": [],
   "name": "TRUTHWARD-OSS-approved-source-export-SBOM",
   "packages": [
@@ -25,7 +25,7 @@
       "licenseDeclared": "Apache-2.0",
       "name": "TRUTHWARD OSS approved source export",
       "primaryPackagePurpose": "SOURCE",
-      "versionInfo": "85542692cde654d7164189c80d8bef8e637feb6d"
+      "versionInfo": "dae0fbbf9d8c9d823e0136d07d56e7e487ba98d8"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-39d35dad8affed51",
@@ -7197,20 +7197,20 @@
       "versionInfo": "1.0.1"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-2bc8172bc2c430cd",
+      "SPDXID": "SPDXRef-Package-npm-a0cbb5b3ea23631a",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2821647f28ea7ab3654acb6396120635720a64603fe8ee15e1196167e0ecafadb548f3f0d26ce5ca913d0fd64ea0f89579f1c80fe8fbfd7b8c325a9f0ff17ad1"
+          "checksumValue": "4d67009649a1da8c273691891f8efa4070083e0e0e39ffeda7546c192eb1b2f75cf719ab851bc898e65a9aa4eb716eb3db67bf0c0b8c9c6c063d2d25a0813cf3"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
+      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/minimatch@11.0.9",
+          "referenceLocator": "pkg:npm/minimatch@11.0.13",
           "referenceType": "purl"
         }
       ],
@@ -7219,7 +7219,7 @@
       "licenseDeclared": "BlueOak-1.0.0",
       "name": "minimatch",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "11.0.9"
+      "versionInfo": "11.0.13"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-fdc4a651cbdaf46a",
@@ -9204,20 +9204,20 @@
       "versionInfo": "0.23.2"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-da42acbe203bb98a",
+      "SPDXID": "SPDXRef-Package-npm-97fa9e732f1c72a7",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "051ed5bc30951cefaadb10445ac9314ba0c9135a919dbec3c7352ba206fbd425a849f89c07162c88019df8a9749a6abf329ac6f7202b464cab4314cee978cccc"
+          "checksumValue": "198ac2003c29bbac95e4e02f721910dbb679c3033158010c83934d5a3c8787fe436e8145a9b75bbd8348bd9a2e429c57c9e30fa133a1d2f74f60a95fd19b3075"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/semver@6.3.1",
+          "referenceLocator": "pkg:npm/semver@6.3.2",
           "referenceType": "purl"
         }
       ],
@@ -9226,7 +9226,7 @@
       "licenseDeclared": "ISC",
       "name": "semver",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "6.3.1"
+      "versionInfo": "6.3.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-a96e3221555d60ec",
@@ -10554,20 +10554,20 @@
       "versionInfo": "1.2.5"
     },
     {
-      "SPDXID": "SPDXRef-Package-npm-05facd0d9fb7fa3c",
+      "SPDXID": "SPDXRef-Package-npm-1ca15264467da445",
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "fb43539d6efb7c537f0e3422ea4fd2abf62f9384a06a3c3bbab5bc57e6ac8d79d1803b3d8321a475bec4ce07e10388285ec44864a136f1fcc85c11c4ce1ba25b"
+          "checksumValue": "93c65cec7b2aa513876caa501ca2ebc219b10a3b508e29d068cd3ef4a4e632fc25fa42af2ca4b70d95af25870155c7356d15f4968f53d33815c2699c950f55ee"
         }
       ],
       "comment": "Development dependency resolved by frontend/package-lock.json.",
       "copyrightText": "NOASSERTION",
-      "downloadLocation": "https://registry.npmjs.org/ws/-/ws-8.21.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:npm/ws@8.21.1",
+          "referenceLocator": "pkg:npm/ws@8.23.2",
           "referenceType": "purl"
         }
       ],
@@ -10576,7 +10576,7 @@
       "licenseDeclared": "MIT",
       "name": "ws",
       "primaryPackagePurpose": "LIBRARY",
-      "versionInfo": "8.21.1"
+      "versionInfo": "8.23.2"
     },
     {
       "SPDXID": "SPDXRef-Package-npm-cdb326ae14eae1f5",
@@ -12196,7 +12196,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-2bc8172bc2c430cd",
+      "relatedSpdxElement": "SPDXRef-Package-npm-a0cbb5b3ea23631a",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12601,7 +12601,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-da42acbe203bb98a",
+      "relatedSpdxElement": "SPDXRef-Package-npm-97fa9e732f1c72a7",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
@@ -12871,7 +12871,7 @@
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },
     {
-      "relatedSpdxElement": "SPDXRef-Package-npm-05facd0d9fb7fa3c",
+      "relatedSpdxElement": "SPDXRef-Package-npm-1ca15264467da445",
       "relationshipType": "DEPENDS_ON",
       "spdxElementId": "SPDXRef-Package-TRUTHWARD-OSS-Review"
     },

@@ -21,6 +21,15 @@
 
 Isolated acceptance instance: local Skill grouping and Invocation records after a real Playwright functional execution. The screenshot shows the Chinese interface; it is evidence from the named acceptance run, not a product-wide availability claim.
 
+### Community 2026.12 updates
+
+- **Plans** — Reject a generated browser scenario with a reason. Compare accepted, rejected and pending counts for the project.
+- **Executions** — Follow the active task by scenario name and short ID. The page refreshes during a run. Share a task link to reopen the same selection.
+- **Failure review** — Inspect the task and finding references behind each suggestion. Project owners and admins can record feedback once per suggestion version.
+- **Models** — Run a fixed login example on the selected model and inspect recent checks. This optional action can consume provider tokens.
+
+Upgrading from the December 1 source requires migration `066_community_failure_review.sql`. Back up the database first and rehearse the [numbered migration](docs/COMMUNITY_INSTALLATION.md#数据库初始化与升级边界) on a restored copy. Use `init-db` only for empty databases.
+
 ### Who Community is for
 
 | Good fit | Not a good fit yet |
@@ -131,7 +140,7 @@ Windows uses the same source package; see the [Windows compatibility notes (Chin
 Obtain the complete Community source from a published source archive or a GitHub checkout:
 
 ```bash
-git clone --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
+git clone -c core.autocrlf=false --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
 cd TRUTHWARD
 git rev-parse HEAD
 ```
@@ -388,6 +397,15 @@ TRUTHWARD and 谛序 identify the project. The Apache License 2.0 does not grant
 
 <a id="community-fit-zh"></a>
 
+### Community 2026.12 更新
+
+- **测试计划**支持按原因拒绝生成的浏览器场景，可查看项目中已接受、已拒绝和待审核的数量。
+- **执行页**按场景名和短 ID 区分任务。执行中自动刷新，复制选中任务的链接即可回到同一任务。
+- **失败复核**列出任务和发现记录。项目 owner/admin 可对每一版建议记录一次意见。
+- **模型页**可用固定的登录样例检查选定模型，查看最近的检查结果。手动运行可能消耗模型额度。
+
+从 12 月 1 日版升级需要 `066_community_failure_review.sql`。请先备份数据库，在恢复副本上[预演编号迁移](docs/COMMUNITY_INSTALLATION.md#数据库初始化与升级边界)。`init-db` 仅适用于空库。
+
 ### 谁适合使用 Community
 
 | 适合 | 当前不适合 |
@@ -495,7 +513,7 @@ Windows 使用相同源码包，操作差异见 [Windows 兼容说明](docs/COMM
 从已发布源码归档或 GitHub 获取完整 Community 源码：
 
 ```bash
-git clone --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
+git clone -c core.autocrlf=false --depth 1 https://github.com/TRUTHWARD/TRUTHWARD.git
 cd TRUTHWARD
 git rev-parse HEAD
 ```

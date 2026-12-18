@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-import { useState } from "react";
-import { createRegressionPresentation, type RegressionPresentation } from "../lib/api";
+import { useEffect, useRef, useState } from "react";
+import { createRegressionPresentation, fetchCommunityFailureSuggestions, submitCommunityFailureReview, type CommunityFailureReviewOutcome, type CommunityFailureSuggestions, type RegressionPresentation } from "../lib/api";
 
 import { SectionCard } from "../components/SectionCard";
 import { EvidenceReferenceList } from "../components/EvidenceReferenceList";
@@ -44,6 +44,7 @@ type HealingSuggestion = {
 
 type ExecutionsPageProps = {
   canGenerateRegressionPresentation?: boolean;
+  showFailureSuggestions?: boolean;
   locale: Locale;
   executions: ExecutionItem[];
   selectedExecutionId: string | null;
@@ -61,6 +62,7 @@ type ExecutionsPageProps = {
   findingObservationsError?: boolean;
   selectedTaskDetailLoading: boolean;
   selectedTaskDetailError: string | null;
+  detailError?: string | null;
   onSelectTask: (taskId: string) => void;
   canSyncIssueTracker: boolean;
   issueTrackerBindingCount: number;
@@ -74,6 +76,7 @@ type ExecutionsPageProps = {
 
 export function ExecutionsPage({
   canGenerateRegressionPresentation = false,
+  showFailureSuggestions = false,
   locale,
   executions,
   selectedExecutionId,
@@ -91,6 +94,7 @@ export function ExecutionsPage({
   findingObservationsError = false,
   selectedTaskDetailLoading,
   selectedTaskDetailError,
+  detailError,
   onSelectTask,
   canSyncIssueTracker,
   issueTrackerBindingCount,
@@ -105,7 +109,32 @@ export function ExecutionsPage({
   const [presentation, setPresentation] = useState<{ executionId: string; data: RegressionPresentation } | null>(null);
   const [presenting, setPresenting] = useState(false);
   const [presentationError, setPresentationError] = useState<string | null>(null);
+  const [failureSuggestionResult, setFailureSuggestionResult] = useState<{ executionId: string; data: CommunityFailureSuggestions } | null>(null);
+  const [failureSuggestionError, setFailureSuggestionError] = useState<{ executionId: string; message: string } | null>(null);
+  const [failureReviewError, setFailureReviewError] = useState<{ executionId: string; message: string } | null>(null);
+  const [reviewingTaskId, setReviewingTaskId] = useState<string | null>(null);
+  const reviewIntentKeys = useRef(new Map<string, string>());
   const selectedExecution = executions.find((execution) => execution.id === selectedExecutionId) ?? executions[0] ?? null;
+  useEffect(() => {
+    const executionId = selectedExecution?.id;
+    if (!showFailureSuggestions || !executionId) return;
+    let active = true;
+    void fetchCommunityFailureSuggestions(executionId).then((data) => {
+      if (active) {
+        setFailureSuggestionResult({ executionId, data });
+        setFailureSuggestionError(null);
+      }
+    }).catch((error) => {
+      if (active) setFailureSuggestionError({ executionId, message: userFacingError(locale, error, "failureSuggestionsUnavailable") });
+    });
+    return () => { active = false; };
+  }, [showFailureSuggestions, selectedExecution?.id, progress?.failedTasks, progress?.terminalTasks, findings.length, locale]);
+  const currentFailureSuggestionError = failureSuggestionError && failureSuggestionError.executionId === selectedExecution?.id
+    ? failureSuggestionError.message : null;
+  const failureSuggestions = !currentFailureSuggestionError && failureSuggestionResult && failureSuggestionResult.executionId === selectedExecution?.id
+    ? failureSuggestionResult.data : null;
+  const currentFailureReviewError = failureReviewError && failureReviewError.executionId === selectedExecution?.id
+    ? failureReviewError.message : null;
   const separator = t(locale, "valueSeparator");
   const canUseIssueTracker = canSyncIssueTracker && issueTrackerBindingCount > 0;
   const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
@@ -118,9 +147,18 @@ export function ExecutionsPage({
     low: selectedTaskFindings.filter((finding) => finding.severity === "low").length,
   };
   const runtime = selectedExecution?.runtime ?? null;
+  const domainStatus = (domain: string, execution = selectedExecution) => {
+    const scopedTasks = tasks.filter((task) => task.executionId === execution?.id && task.domain === domain);
+    if (scopedTasks.some((task) => task.status === "running")) return "running";
+    if (scopedTasks.some((task) => task.status === "queued")) return "queued";
+    if (scopedTasks.some((task) => task.status === "failed")) return "failed";
+    if (scopedTasks.some((task) => task.status === "cancelled")) return "cancelled";
+    if (scopedTasks.length > 0 && scopedTasks.every((task) => task.status === "completed")) return "passed";
+    return execution?.summary[domain] ?? "queued";
+  };
   const currentPresentation = presentation?.executionId === selectedExecution?.id ? presentation?.data : null;
   const executionIsTerminal = progress
-    ? progress.totalTasks > 0 && progress.terminalTasks === progress.totalTasks
+    ? progress.totalTasks > 0 && progress.terminalTasks === progress.totalTasks && ["completed", "failed", "cancelled"].includes(selectedExecution?.status ?? "")
     : false;
   const selectedTaskReasonCode = selectedTask?.resultPayload.runnerMetadata
     && typeof selectedTask.resultPayload.runnerMetadata === "object"
@@ -160,6 +198,38 @@ export function ExecutionsPage({
       setPresenting(false);
     }
   };
+  const recordFailureReview = async (
+    suggestion: CommunityFailureSuggestions["suggestions"][number],
+    outcome: CommunityFailureReviewOutcome,
+  ) => {
+    if (!selectedExecution || !failureSuggestions?.canReview || reviewingTaskId) return;
+    const executionId = selectedExecution.id;
+    const intent = `${executionId}:${suggestion.taskId}:${suggestion.suggestionHash}:${outcome}`;
+    const idempotencyKey = reviewIntentKeys.current.get(intent)
+      ?? globalThis.crypto?.randomUUID?.()
+      ?? Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join("");
+    reviewIntentKeys.current.set(intent, idempotencyKey);
+    setReviewingTaskId(suggestion.taskId);
+    setFailureReviewError(null);
+    let saved = false;
+    try {
+      await submitCommunityFailureReview(executionId, suggestion.taskId, suggestion.suggestionHash, outcome, idempotencyKey);
+      saved = true;
+      const data = await fetchCommunityFailureSuggestions(executionId);
+      setFailureSuggestionResult({ executionId, data });
+      setFailureSuggestionError(null);
+      reviewIntentKeys.current.delete(intent);
+    } catch (error) {
+      setFailureReviewError({
+        executionId,
+        message: saved
+          ? t(locale, "failureReviewSavedRefreshFailed")
+          : userFacingError(locale, error, "failureReviewFailed"),
+      });
+    } finally {
+      setReviewingTaskId(null);
+    }
+  };
   const runIssueAction = async (action: () => Promise<void>) => {
     setActionError(null);
     try {
@@ -183,7 +253,7 @@ export function ExecutionsPage({
               >
                 <div>
                   <strong>{execution.id.slice(0, 8)}</strong>
-                  <p>{execution.environment} {separator} {displayStatus(locale, execution.summary.functional ?? "queued")} {separator} {displayStatus(locale, execution.summary.performance ?? "queued")} {separator} {displayStatus(locale, execution.summary.security ?? "queued")}</p>
+                  <p>{execution.environment} {separator} {displayStatus(locale, domainStatus("functional", execution))} {separator} {displayStatus(locale, domainStatus("performance", execution))} {separator} {displayStatus(locale, domainStatus("security", execution))}</p>
                 </div>
                 <span>{displayStatus(locale, execution.status)} {separator} {displayStageLabel(locale, execution.stage)}</span>
               </button>
@@ -194,6 +264,7 @@ export function ExecutionsPage({
         <SectionCard title={selectedExecution ? `${t(locale, "executionPrefix")} ${selectedExecution.id.slice(0, 8)}` : t(locale, "executionDetail")} eyebrow={t(locale, "selectedRun")}>
           {selectedExecution ? (
             <div className="detail-stack">
+              {detailError ? <p className="error-copy" role="alert">{detailError}</p> : null}
               {canGenerateRegressionPresentation ? (
                 <div className="section-card">
                   <button className="ghost-button" disabled={presenting} onClick={() => void generatePresentation()} type="button">
@@ -225,11 +296,46 @@ export function ExecutionsPage({
                   <p>{selectedExecution.environment} {separator} {t(locale, "stage")} {displayStageLabel(locale, selectedExecution.stage)}</p>
                 </div>
                 <div className="chip-row">
-                  <span className="tag">{t(locale, "functional")} {displayStatus(locale, selectedExecution.summary.functional ?? "queued")}</span>
-                  <span className="tag">{t(locale, "performance")} {displayStatus(locale, selectedExecution.summary.performance ?? "queued")}</span>
-                  <span className="tag">{t(locale, "security")} {displayStatus(locale, selectedExecution.summary.security ?? "queued")}</span>
+                  <span className="tag">{t(locale, "functional")} {displayStatus(locale, domainStatus("functional"))}</span>
+                  <span className="tag">{t(locale, "performance")} {displayStatus(locale, domainStatus("performance"))}</span>
+                  <span className="tag">{t(locale, "security")} {displayStatus(locale, domainStatus("security"))}</span>
                 </div>
               </div>
+
+              {showFailureSuggestions ? <div className="section-card">
+                <h3>{t(locale, "failureSuggestionsTitle")}</h3>
+                <p>{t(locale, "failureSuggestionsBoundary")}</p>
+                {currentFailureSuggestionError ? <p className="error-copy" role="alert">{currentFailureSuggestionError}</p> : null}
+                {currentFailureReviewError ? <p className="error-copy" role="alert">{currentFailureReviewError}</p> : null}
+                {failureSuggestions?.observationStatus === "partial" ? <p>{t(locale, "failureSuggestionsPartial")}</p> : null}
+                {failureSuggestions ? <p>{t(locale, "failureReviewCoverage")}: {failureSuggestions.reviewSummary.reviewedTaskCount}/{failureSuggestions.reviewSummary.suggestionCount} {separator} {t(locale, "failureReviewResponses")}: {failureSuggestions.reviewSummary.total}</p> : null}
+                {failureSuggestions ? <div className="chip-row">
+                  {(["useful", "misleading", "insufficient_evidence", "uncertain"] as const).map((outcome) => (
+                    <span className="tag" key={outcome}>{t(locale, `failureReview_${outcome}`)}: {failureSuggestions.reviewSummary.outcomes[outcome]}</span>
+                  ))}
+                </div> : null}
+                {failureSuggestions && failureSuggestions.suggestions.length === 0 ? <p>{t(locale,
+                  failureSuggestions.observationStatus === "partial" ? "failureSuggestionsPending" : "failureSuggestionsNone",
+                )}</p> : null}
+                {failureSuggestions?.suggestions.map((suggestion) => <div className="stack-row stack-row--dense" key={suggestion.taskId}>
+                  <div>
+                    <strong>{t(locale, `failureSuggestion_${suggestion.reasonCode}`)}</strong>
+                    <p>{t(locale, `failureAction_${suggestion.suggestedNextActionCode}`)}</p>
+                    <small>{t(locale, "failureSuggestionEvidence")}: {suggestion.evidenceRefs.length}</small>
+                    {suggestion.reviewSummary.myOutcome ? <p>{t(locale, "failureReviewMine")}: {t(locale, `failureReview_${suggestion.reviewSummary.myOutcome}`)}</p> : null}
+                    {failureSuggestions.canReview && !suggestion.reviewSummary.myOutcome ? <div className="chip-row">
+                      {(["useful", "misleading", "insufficient_evidence", "uncertain"] as const).map((outcome) => (
+                        <button className="secondary-button" disabled={reviewingTaskId !== null} key={outcome} onClick={() => void recordFailureReview(suggestion, outcome)} type="button">
+                          {t(locale, `failureReview_${outcome}`)}
+                        </button>
+                      ))}
+                    </div> : null}
+                  </div>
+                  <button className="secondary-button" type="button" onClick={() => onSelectTask(suggestion.taskId)}>
+                    {t(locale, "failureSuggestionInspectTask")}
+                  </button>
+                </div>)}
+              </div> : null}
 
               {progress ? (
                 <div className="progress-panel">
@@ -319,13 +425,14 @@ export function ExecutionsPage({
                     {tasks.map((task) => (
                       <button
                         className={`stack-row stack-row--button stack-row--dense ${task.id === selectedTaskId ? "stack-row--selected" : ""}`}
+                        aria-pressed={task.id === selectedTaskId}
                         key={task.id}
                         onClick={() => onSelectTask(task.id)}
                         type="button"
                       >
                         <div>
                           <strong>{displayDomainLabel(locale, task.domain)}</strong>
-                          <p>{task.runner} {separator} {task.taskType}</p>
+                          <p>{task.runner} {separator} {task.scenarioName || task.taskType} {separator} {task.id.slice(0, 8)}</p>
                         </div>
                         <span>{displayStatus(locale, task.resultPayload.toolStatus === "unavailable" ? "unavailable" : task.status)}{task.retryCount > 0 ? ` ${separator} ${t(locale, "retry")} ${task.retryCount}` : ""}</span>
                       </button>
@@ -381,7 +488,8 @@ export function ExecutionsPage({
                     <div className="detail-stack">
                       <div className="detail-banner">
                         <div>
-                          <strong>{selectedTask.taskType}</strong>
+                          <strong>{selectedTask.scenarioName || selectedTask.taskType}</strong>
+                          <p>{selectedTask.id.slice(0, 8)}</p>
                           <p>{selectedTask.runner} {separator} {displayDomainLabel(locale, selectedTask.domain)} {separator} {displayStatus(locale, selectedTask.resultPayload.toolStatus === "unavailable" ? "unavailable" : selectedTask.status)}</p>
                         </div>
                         <div className="chip-row">

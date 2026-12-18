@@ -8,6 +8,7 @@ import type {
   EnvironmentItem,
   ExecutionRuntimeProjection,
   ProjectItem,
+  PlanQualityFeedback,
   ProjectMemberItem,
   ReplayExport,
   ReplayExportRecord,
@@ -100,6 +101,7 @@ export type PlanItem = {
   requirementScope: RequirementScopeItem | null;
   input: Record<string, unknown>;
   generatedPlan: Record<string, unknown>;
+  planQualityFeedback?: PlanQualityFeedback;
   executableScenarioInsights?: {
     schemaVersion: string;
     environmentTargetUrl: string | null;

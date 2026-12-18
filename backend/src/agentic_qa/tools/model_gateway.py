@@ -56,7 +56,15 @@ class ModelGatewayTool:
         *,
         project_id: UUID | None = None,
         environment_id: UUID | None = None,
+        model_id: UUID | None = None,
     ) -> Model | None:
+        if model_id is not None:
+            # An explicit diagnostic target never falls through to another model.
+            statement = select(Model).where(Model.id == model_id, Model.enabled.is_(True))
+            statement = self._scope_statement(statement, project_id=project_id, environment_id=environment_id)
+            if provider is not None:
+                statement = statement.where(Model.provider == provider)
+            return self.db.scalar(statement)
         statement = (
             select(Model)
             .join(ModelRoleBinding, Model.id == ModelRoleBinding.model_id)
@@ -190,6 +198,7 @@ class ModelGatewayTool:
         max_provider_retries: int | None = None,
         project_id: UUID | None = None,
         environment_id: UUID | None = None,
+        model_id: UUID | None = None,
     ) -> dict[str, object]:
         """Invoke a provider and normalize its content into one validated object.
 
@@ -251,6 +260,7 @@ class ModelGatewayTool:
             provider=provider,
             project_id=project_id,
             environment_id=environment_id,
+            model_id=model_id,
         )
         adapter_payload: dict[str, Any]
         latency_ms: int

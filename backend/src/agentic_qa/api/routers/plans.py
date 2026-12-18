@@ -56,6 +56,22 @@ def get_plan(request: Request, plan_id: UUID, db=Depends(get_db), user=Depends(g
     return success_response(request, data)
 
 
+@router.get("/projects/{project_id}/plan-quality-feedback")
+def get_project_plan_quality_feedback(
+    request: Request,
+    project_id: UUID,
+    db=Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict[str, object]:
+    try:
+        data = TestPlanService(db).project_quality_summary(
+            project_id, _context(request, user)
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return success_response(request, data)
+
+
 @router.put("/test-plans/{plan_id}")
 def update_plan(request: Request, plan_id: UUID, payload: UpdateTestPlanRequest, db=Depends(get_db), user=Depends(capability_dependency("test_plans.manage"))) -> dict[str, object]:
     service = TestPlanService(db)
